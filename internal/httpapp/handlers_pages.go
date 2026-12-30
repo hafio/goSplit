@@ -12,6 +12,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/hafio/gosplit/internal/balance"
 	"github.com/hafio/gosplit/internal/service"
+	"github.com/hafio/gosplit/internal/split"
 	"github.com/hafio/gosplit/internal/store"
 	"github.com/hafio/gosplit/internal/web"
 )
@@ -276,6 +277,7 @@ func (s *Server) handleGroupDetail(w http.ResponseWriter, r *http.Request) {
 	nc := s.newNameCache()
 
 	simplified, pairs := s.groupSettlementsAndPairs(ctx, nc, gid, g.SimplifyDebts)
+	summary, summaryOK := s.groupSummary(ctx, nc, gid, simplified)
 
 	// The current user's own per-currency net position within this group.
 	gbals, _ := s.Store.UserGroupBalances(ctx, gid, u.ID)
@@ -295,6 +297,7 @@ func (s *Server) handleGroupDetail(w http.ResponseWriter, r *http.Request) {
 		// or uneven after later edits): members get a one-click tidy-up.
 		"NeedsTidy": !readOnly && balance.NeedsTidy(pairs),
 		"Simplified": simplified, "Position": sortedNets(perCur),
+		"Summary": summary, "SummaryOK": summaryOK,
 		"Expenses": groupByMonth(s.buildRows(ctx, nc, u.ID, expenses)), "Filter": view,
 		"ShowAllHref": href,
 	}
@@ -374,6 +377,86 @@ func rawSettlementRows(ctx context.Context, nc *nameCache, pairs []balance.Pair)
 		return out[i].ToID < out[j].ToID // cov:ignore glue: sort tie-breaks; the pairs already arrive sorted
 	})
 	return out
+}
+
+// summaryCard is one currency of the group page's Summary section.
+type summaryCard struct {
+	Currency   string
+	Total      int64
+	HasSettled bool // someone has settled something, so the column is worth showing
+	Mismatch   bool // someone in People is marked, which the closed card must show too
+	People     []summaryPerson
+	Categories []summaryCategory
+}
+
+type summaryPerson struct {
+	Name                          string
+	Paid, Share, Settled, Balance int64
+	Mismatch                      bool // Balance is not what the listed debts add up to
+}
+
+type summaryCategory struct {
+	Name    string
+	Amount  int64
+	Percent string // of the total, e.g. "42%"; "" when a percentage says nothing
+}
+
+// groupSummary builds the Summary section: what the group spent, by person and
+// by category, whatever the feed is filtered to. ok reports whether every
+// person's balance here -- added up from the expenses -- equals what the debts
+// shown on the page (debts) say they owe or are owed. The two come from separate
+// queries and separate code, so agreement is a real check on those debts. A
+// write landing between the two reads can fail it for one render; the page's
+// next refresh clears that. A read failure is logged and hides the section.
+func (s *Server) groupSummary(ctx context.Context, nc *nameCache, gid int64, debts []settlementRow) (cards []summaryCard, ok bool) {
+	rows, err := s.Store.GroupSpending(ctx, gid)
+	if err != nil { // cov:ignore log-only: the page degrades to no summary
+		slog.Warn("group summary unavailable", "group", gid, "err", err)
+		return nil, true
+	}
+	entries := make([]balance.Entry, 0, len(rows))
+	for _, r := range rows {
+		entries = append(entries, balance.Entry{
+			UserID: r.UserID, Currency: r.Currency, Category: r.Category,
+			Expense: split.UserSelectable(split.Method(r.SplitType)), Paid: r.Paid, Share: r.Share,
+		})
+	}
+	nets := map[string]map[int64]int64{}
+	for _, d := range debts {
+		if nets[d.Currency] == nil {
+			nets[d.Currency] = map[int64]int64{}
+		}
+		nets[d.Currency][d.ToID] += d.Amount
+		nets[d.Currency][d.FromID] -= d.Amount
+	}
+	sums := balance.Summarize(entries)
+	bad := balance.Mismatches(sums, nets)
+	for _, sum := range sums {
+		card := summaryCard{Currency: sum.Currency, Total: sum.Total, Mismatch: len(bad[sum.Currency]) > 0}
+		for _, p := range sum.People {
+			card.HasSettled = card.HasSettled || p.Settled != 0
+			card.People = append(card.People, summaryPerson{
+				Name: nc.user(ctx, p.UserID), Paid: p.Paid, Share: p.Share, Settled: p.Settled,
+				Balance: p.Balance(), Mismatch: bad[sum.Currency][p.UserID],
+			})
+		}
+		for _, c := range sum.Categories {
+			card.Categories = append(card.Categories, summaryCategory{
+				Name: c.Category, Amount: c.Amount, Percent: percentOf(c.Amount, sum.Total),
+			})
+		}
+		cards = append(cards, card)
+	}
+	return cards, len(bad) == 0
+}
+
+// percentOf renders part as a whole percentage of total, or "" when refunds
+// leave nothing meaningful to say (a negative part, or no positive total).
+func percentOf(part, total int64) string {
+	if part < 0 || total <= 0 {
+		return ""
+	}
+	return fmt.Sprintf("%.0f%%", 100*float64(part)/float64(total))
 }
 
 // renderLimited answers a LIMITED account that tried to create a group or run an

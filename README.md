@@ -17,6 +17,8 @@ that work with JavaScript off, installable as a PWA. No external services requir
 - Settlements with a friend or inside a group, or settle a whole group in one action;
   automatic read-only entries keep each pair's balance in step with the group's simplified
   debts, so a settled group reads settled everywhere
+- Per-group spending summary by person and by category, which doubles as a check on the
+  group's debts
 - Filterable activity feed; move expenses between groups; archive groups; collapse old
   history into one balance-preserving entry
 - Currency conversion with live rates, recurring expenses on a cron rule

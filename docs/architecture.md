@@ -36,7 +36,8 @@ internal/
   split              the split engine: EQUAL, PERCENTAGE, EXACT, SHARE, ADJUSTMENT
                      (plus the system types SETTLEMENT, CURRENCY_CONVERSION, ARCHIVE, NETTING)
   balance            debt simplification (min-cash-flow), pair folding and the netting
-                     rewire, shared by the group page and the netting writer
+                     rewire, shared by the group page and the netting writer; the group
+                     page's spending summary
   money              int64 minor-unit parse and format; money is never a float
   auth               argon2id, sessions, CSRF, RequireUser/RequireAdmin middleware
   service            business logic; handlers stay thin
@@ -75,6 +76,17 @@ stay per currency; nothing ever converts implicitly.
 
 Archived groups are excluded from the aggregate views by a `NOT IN (archived groups)`
 clause, which is how "archive" removes a group from your totals without touching a row.
+
+### The group summary is a second derivation
+
+The group page's Summary does not read `balance_view`. `Store.GroupSpending` totals the
+expenses per person, currency, split type and category (what each person paid, and their
+share, recovered from the signed rows), and `balance.Summarize` turns that into the cards.
+Only the user-selectable split types count as spending; everything else moves money between
+people and lands in the settled column, where a netting set cancels itself out.
+`balance.Mismatches` then compares each person's paid - share + settled with the debts the
+page is showing. Keep the two paths separate: the check is worth something only because
+they share no code between the participant rows and the result.
 
 ### Split inputs are kept only for the edit form
 
@@ -155,9 +167,12 @@ page and the Splitwise import.
 ### Collapsing history
 
 Collapse moves the original rows into `archived_expenses` and
-`archived_expense_participants`, which have no read path in the application (they exist
-for audit and for backups), and inserts one balance-preserving "Historical Transactions"
-expense per currency with a CSV of the originals in its note. Netting entries collapse like
+`archived_expense_participants` (kept for audit and for backups), and inserts one
+balance-preserving "Historical Transactions" expense per currency with a CSV of the
+originals in its note. The archive tables have one read path in the application: the group
+summary, because the synthetic entry holds only what was left owing, not what was spent.
+`Store.GroupSpending` skips the entry and follows `archive_expense_id` to its originals,
+through nested collapses, for as long as the entry itself is live. Netting entries collapse like
 any other row; because each set is zero-sum per person, the nets stay exact.
 
 ## Request handling

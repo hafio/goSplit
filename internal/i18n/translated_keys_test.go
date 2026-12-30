@@ -20,6 +20,10 @@ var translatedKeys = []string{
 	// Netting entries and the tidy-up.
 	"feed.netting", "feed.netting_sub", "detail.netting_explain", "err.netting_immutable",
 	"group.tidy", "group.tidy_hint", "msg.tidy_failed", "settle.all_intro",
+	// Group summary.
+	"group.summary", "group.total_spent", "group.col_paid", "group.col_share", "group.col_settled",
+	"group.col_balance", "group.by_category", "group.balance_hint", "group.check_ok", "group.check_bad",
+	"group.check_mark",
 }
 
 // TestTranslatedKeysInEveryLocale fails when a pinned key is missing or empty

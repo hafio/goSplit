@@ -224,6 +224,8 @@ func TestCov2ClosedStoreErrors(t *testing.T) {
 	mustErr("GroupMemberCounts", err)
 	_, err = st.UserGroupNets(ctx, 1)
 	mustErr("UserGroupNets", err)
+	_, err = st.GroupSpending(ctx, 1)
+	mustErr("GroupSpending", err)
 
 	// friends.go
 	mustErr("AddFriend", st.AddFriend(ctx, 1, 2))

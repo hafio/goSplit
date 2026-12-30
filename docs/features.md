@@ -84,6 +84,24 @@ and never changes what anyone owes in total. Settling up rewires the recorded pa
 simplified debts (see [Settlements](#settlements)), so after a settlement the two views
 agree; a settled group with leftover pairs offers **Tidy up balances**.
 
+Below the debts, a **Summary** shows what the group has spent, one card per currency. Each
+card starts closed, showing only the total; open it for the rest:
+
+- the **total spent**, counting expenses only -- settlements, currency conversions and
+  automatic entries move money between people but are not spending;
+- a line per person: what they **paid**, their **share** of the cost, what they have
+  **settled** (paid towards settling up minus what they received, conversions included;
+  the column appears once there is something in it) and the resulting **balance**, which is
+  paid - share + settled;
+- **By category**, a second section that opens inside the first, with each category's
+  amount and part of the total.
+
+It always covers the whole group, whatever the expense list below is filtered to, and
+[collapsed history](#collapsing-history) still counts in full. It is also a check on the
+debts above it: the balances are added up from the expenses themselves, separately from the
+debt calculation, and the page says whether the two agree. If they ever do not, a warning
+appears, and the total and the people concerned are marked.
+
 **Archiving a group** hides it from the normal lists and from your aggregate balances. It
 moves into a collapsed "Archived" section that still shows its own unsettled debt, and its
 expenses can still be seen in Activity with the archived filter switched on. Archive is
@@ -196,9 +214,11 @@ Transactions" entry per currency that carries the same balance. Currency-convers
 and expenses used as recurrence templates are left alone; "Group debts simplified"
 entries collapse like any other row, so nets stay exact. The originals move to a
 separate archived-expenses table and a CSV listing of them is kept in the entry's note, so
-nothing is lost, but the feed gets short again. Expenses you share with a friend inside a
-group still appear on the friend's page; they are collapsed from the group, not from the
-friend. Use it for long-running groups and for friends you have settled with for years.
+nothing is lost, but the feed gets short again. A group's [summary](#groups) keeps
+counting the originals, so its totals and categories do not change. Expenses you share
+with a friend inside a group still appear on the friend's page; they are collapsed from
+the group, not from the friend. Use it for long-running groups and for friends you have
+settled with for years.
 
 ## Currency conversion
 
@@ -326,7 +346,7 @@ expenses to, settle, or otherwise act on a group they are not in.
 
 **All groups** (`/admin/groups`) lists every group with its member count, creator and a
 link into the activity list. An admin can open any group's page read-only: its balances,
-simplified debts and feed are all there, but none of the member controls (settle, add
+simplified debts, summary and feed are all there, but none of the member controls (settle, add
 member, archive, the simplify toggle, collapse), and never its join link.
 
 ## See also

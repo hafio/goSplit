@@ -31,8 +31,8 @@ func TestFullRoundTrip(t *testing.T) {
 		t.Errorf("manifest covers %d tables, want %d", len(man.Tables), TableCount())
 	}
 
-	// Every table must be represented, including the write-only archive pair
-	// that no Go read path touches.
+	// Every table must be represented, including the archive pair whose rows no
+	// page ever lists.
 	for _, name := range []string{"archived_expenses", "archived_expense_participants"} {
 		n, ok := man.RowCount(name)
 		if !ok || n == 0 {

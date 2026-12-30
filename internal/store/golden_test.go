@@ -215,9 +215,10 @@ func generateGolden() []goldenTxn {
 	return txns
 }
 
-func TestGoldenScenario(t *testing.T) {
+// seedGolden writes the golden users, groups and transactions into st.
+func seedGolden(t *testing.T, st *Store) {
+	t.Helper()
 	ctx := context.Background()
-	st := openTestStore(t)
 
 	// Seed users 1..5 and groups 1..6 in order (ids assigned sequentially).
 	for i, name := range goldenUsers {
@@ -255,6 +256,12 @@ func TestGoldenScenario(t *testing.T) {
 			t.Fatalf("create expense: %v", err)
 		}
 	}
+}
+
+func TestGoldenScenario(t *testing.T) {
+	ctx := context.Background()
+	st := openTestStore(t)
+	seedGolden(t, st)
 
 	// netByUser[currency][user] from the balance view (sum of cumulated rows).
 	net := map[string]map[int64]int64{"USD": {}, "EUR": {}}

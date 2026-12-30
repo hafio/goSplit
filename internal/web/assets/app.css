@@ -407,6 +407,16 @@ label.check input { width: auto; margin: 0; }
 .receipt .l-row .l-sub { text-transform: uppercase; letter-spacing: .04em; font-size: .72rem; }
 .group-invite { display: block; margin: 0 0 1rem; }
 
+/* group summary: one card per currency, the per-person table inside it. The
+   table scrolls sideways on a phone rather than squeezing its amounts. */
+.spend + .spend { margin-top: .6rem; }
+.spend-scroll { overflow-x: auto; }
+.spend .grid { border: none; border-radius: 0; }
+.spend .grid td.num { white-space: nowrap; }
+.spend .adm-exp[open] > summary { border-bottom: 1px solid var(--line); }
+.spend-hint { margin: 0; padding: .5rem .75rem; border-bottom: 1px solid var(--line); }
+.spend-hint:last-child { border-bottom: none; }
+
 /* admin user directory: collapsed rows expanding to an editor */
 .tag.role { background: var(--accent-soft); color: var(--accent); }
 .adm-head { flex-wrap: wrap; } /* title plus up to four buttons must fit a phone */

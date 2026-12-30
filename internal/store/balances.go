@@ -172,3 +172,75 @@ func (s *Store) UserGroupNets(ctx context.Context, userID int64) (map[int64]map[
 	}
 	return out, rows.Err()
 }
+
+// SpendRow is one person's part of a group's ledger in one currency, split type
+// and category. Paid is the full amount of what they paid for; Share is their
+// part of the cost. Paid - Share is what the row adds to their balance.
+type SpendRow struct {
+	Currency  string
+	SplitType string
+	Category  string
+	UserID    int64
+	Paid      int64
+	Share     int64
+}
+
+// GroupSpending totals a group's live ledger per person, currency, split type
+// and category, for the group page's summary. It reads the expenses themselves
+// rather than balance_view, which is what lets the page check one against the
+// other.
+//
+// A collapsed entry (ARCHIVE) carries only what its rows left owing, not what
+// was spent, so it is replaced here by the rows it stands for, read from the
+// archive tables. A collapse can swallow an earlier one, hence the recursion.
+// Rows whose entry has been deleted no longer count, like any deleted expense.
+//
+// The payer's stored row is amount minus their share and everyone else's is
+// their share negated; Share undoes both.
+func (s *Store) GroupSpending(ctx context.Context, groupID int64) ([]SpendRow, error) {
+	rows, err := s.DB.QueryContext(ctx, s.rebind(
+		`WITH RECURSIVE collapsed(id) AS (
+		     SELECT id FROM expenses
+		     WHERE group_id = ? AND split_type = 'ARCHIVE' AND deleted_at IS NULL
+		     UNION
+		     SELECT a.id FROM archived_expenses a
+		     JOIN collapsed c ON a.archive_expense_id = c.id
+		     WHERE a.split_type = 'ARCHIVE'
+		 ), ledger AS (
+		     SELECT id, category, amount, split_type, currency, paid_by FROM expenses
+		     WHERE group_id = ? AND split_type <> 'ARCHIVE' AND deleted_at IS NULL
+		     UNION ALL
+		     SELECT id, category, amount, split_type, currency, paid_by FROM archived_expenses
+		     WHERE archive_expense_id IN (SELECT id FROM collapsed) AND split_type <> 'ARCHIVE'
+		 ), parts AS (
+		     SELECT expense_id, user_id, amount FROM expense_participants
+		     WHERE expense_id IN (SELECT id FROM ledger)
+		     UNION ALL
+		     SELECT expense_id, user_id, amount FROM archived_expense_participants
+		     WHERE expense_id IN (SELECT id FROM ledger)
+		 ), entries AS (
+		     SELECT currency, split_type, category, paid_by AS user_id, amount AS paid, 0 AS share
+		     FROM ledger
+		     UNION ALL
+		     SELECT l.currency, l.split_type, l.category, p.user_id, 0,
+		            CASE WHEN p.user_id = l.paid_by THEN l.amount - p.amount ELSE -p.amount END
+		     FROM ledger l JOIN parts p ON p.expense_id = l.id
+		 )
+		 SELECT currency, split_type, category, user_id, SUM(paid), SUM(share)
+		 FROM entries
+		 GROUP BY currency, split_type, category, user_id
+		 ORDER BY currency, split_type, category, user_id`), groupID, groupID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []SpendRow
+	for rows.Next() {
+		var r SpendRow
+		if err := rows.Scan(&r.Currency, &r.SplitType, &r.Category, &r.UserID, &r.Paid, &r.Share); err != nil { // cov:ignore store-fault: a scan of NOT NULL columns fails only on a broken database
+			return nil, err
+		}
+		out = append(out, r)
+	}
+	return out, rows.Err()
+}

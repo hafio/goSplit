@@ -77,8 +77,8 @@ const bigAmount int64 = 9007199254740993
 //
 // Rows go in through raw SQL rather than the service layer so the archive
 // tables are covered too: archived_expenses and archived_expense_participants
-// have no Go read path and no struct, so nothing above the store could seed or
-// verify them.
+// have no struct and are only ever read as group totals, so nothing above the
+// store could seed or verify them.
 func seedEverything(t *testing.T, st *store.Store) {
 	t.Helper()
 
@@ -194,8 +194,8 @@ func seedEverything(t *testing.T, st *store.Store) {
 		"cleanup", "host-1", "2026-01-14T00:00:00.000Z")
 	exec(t, st, `INSERT INTO app_metadata ("key", "value") VALUES (?,?)`, "seeded", "yes")
 
-	// The write-only archive tables. Nothing above the store layer can reach
-	// these, so a struct-based dump would drop them without a word.
+	// The archive tables. Nothing above the store layer can reach their rows, so
+	// a struct-based dump would drop them without a word.
 	exec(t, st, `INSERT INTO archived_expenses (id, name, category, amount, split_type,
 		expense_date, currency, paid_by, added_by, updated_by, group_id, file_key,
 		transaction_id, recurrence_id, conversion_to_id, moved_from_id, deleted_at,

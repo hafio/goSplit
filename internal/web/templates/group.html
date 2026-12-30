@@ -92,9 +92,75 @@
 {{end}}
 {{if not .Data.ReadOnly}}<p class="muted small">{{.T "group.join_link"}}: <code>{{.Data.JoinURL}}</code></p>{{end}}
 
+{{/* What was spent, by person and by category. It covers the whole group, so it
+    sits outside the feed fragment and ignores the feed's filters. Two levels,
+    both closed at first: the total opens to the people, then the categories. */}}
+{{if .Data.Summary}}
+<h2>{{.T "group.summary"}}</h2>
+{{range .Data.Summary}}
+{{$cur := .Currency}}{{$settled := .HasSettled}}
+<div class="card spend">
+  <details class="adm-exp">
+    <summary>
+      <div class="l-row">
+        <div class="l-main"><div class="l-title">{{$root.T "group.total_spent"}}</div></div>
+        <div class="l-end"><span class="amt">{{if .Mismatch}}{{template "check_mark" $root}} {{end}}{{money .Total $cur}} {{$cur}}</span></div>
+        <svg class="icon chev-d"><use href="{{asset "icons.svg"}}#chev-down"></use></svg>
+      </div>
+    </summary>
+    <div class="spend-scroll">
+      <table class="grid">
+        <thead><tr>
+          <th>{{$root.T "form.name"}}</th>
+          <th class="num">{{$root.T "group.col_paid"}}</th>
+          <th class="num">{{$root.T "group.col_share"}}</th>
+          {{if $settled}}<th class="num">{{$root.T "group.col_settled"}}</th>{{end}}
+          <th class="num">{{$root.T "group.col_balance"}}</th>
+        </tr></thead>
+        <tbody>
+        {{range .People}}
+        <tr>
+          <td>{{.Name}}</td>
+          <td class="num">{{money .Paid $cur}}</td>
+          <td class="num">{{money .Share $cur}}</td>
+          {{if $settled}}<td class="num">{{if gt .Settled 0}}+{{end}}{{money .Settled $cur}}</td>{{end}}
+          <td class="num{{if gt .Balance 0}} pos{{else if lt .Balance 0}} neg{{end}}">{{if .Mismatch}}{{template "check_mark" $root}} {{end}}{{if gt .Balance 0}}+{{end}}{{money .Balance $cur}}</td>
+        </tr>
+        {{end}}
+        </tbody>
+      </table>
+    </div>
+    <p class="spend-hint muted small">{{$root.T "group.balance_hint"}}</p>
+    {{if .Categories}}
+    <details class="adm-exp">
+      <summary>
+        <div class="l-row">
+          <div class="l-main"><div class="l-title">{{$root.T "group.by_category"}}</div></div>
+          <svg class="icon chev-d"><use href="{{asset "icons.svg"}}#chev-down"></use></svg>
+        </div>
+      </summary>
+      {{range .Categories}}
+      <div class="l-row">
+        <span class="cat">{{categoryEmoji .Name}}</span>
+        <div class="l-main"><div class="l-title">{{.Name}}</div></div>
+        <div class="l-end"><span class="amt">{{money .Amount $cur}}</span>{{if .Percent}}<span class="lbl">{{.Percent}}</span>{{end}}</div>
+      </div>
+      {{end}}
+    </details>
+    {{end}}
+  </details>
+</div>
+{{end}}
+{{if .Data.SummaryOK}}<p class="muted small">{{.T "group.check_ok"}}</p>{{else}}<p class="flash warn">{{.T "group.check_bad"}}</p>{{end}}
+{{end}}
+
 <h2>{{.T "group.expenses"}}</h2>
 {{template "frag_group_feed" .}}
 {{end}}
+
+{{/* Marks a summary balance that disagrees with the debts, and the total it is
+    folded under. */}}
+{{define "check_mark"}}<span class="tag danger" role="img" aria-label="{{.T "group.check_mark"}}" title="{{.T "group.check_mark"}}">!</span>{{end}}
 
 {{/* Filtering and paging this feed swaps only this region: the enclosing
     hx-target is inherited by the filter form and its chips, while an expense
