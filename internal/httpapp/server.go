@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -20,6 +21,7 @@ import (
 
 	"github.com/hafio/gosplit/internal/auth"
 	"github.com/hafio/gosplit/internal/backup"
+	"github.com/hafio/gosplit/internal/category"
 	"github.com/hafio/gosplit/internal/config"
 	"github.com/hafio/gosplit/internal/service"
 	"github.com/hafio/gosplit/internal/store"
@@ -182,6 +184,10 @@ func (s *Server) Router() http.Handler {
 			r.Get("/admin", s.handleAdmin)
 			r.Get("/admin/activity", s.handleAdminActivity)
 			r.Get("/admin/groups", s.handleAdminGroups)
+			r.Get("/admin/categories", s.handleAdminCategories)
+			r.Post("/admin/categories/create", s.handleCategoryCreate)
+			r.Post("/admin/categories/update", s.handleCategoryUpdate)
+			r.Post("/admin/categories/remove", s.handleCategoryRemove)
 			r.Post("/admin/users/create", s.handleAdminCreate)
 			r.Post("/admin/users/{id}", s.handleAdminUpdate)
 			r.Post("/admin/users/{id}/password", s.handleAdminSetPassword)
@@ -233,6 +239,9 @@ func (s *Server) vd(r *http.Request, title string, data any) web.ViewData {
 		Path:    r.URL.RequestURI(),
 		Unread:  unread,
 		Data:    data,
+		LoadCategories: sync.OnceValue(func() *category.Catalog {
+			return s.Svc.Categories(r.Context())
+		}),
 	}
 }
 

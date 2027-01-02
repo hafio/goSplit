@@ -227,6 +227,14 @@ func TestCov2ClosedStoreErrors(t *testing.T) {
 	_, err = st.GroupSpending(ctx, 1)
 	mustErr("GroupSpending", err)
 
+	// categories.go
+	_, err = st.GetCategoryList(ctx)
+	mustErr("GetCategoryList", err)
+	_, err = st.CategoryCounts(ctx)
+	mustErr("CategoryCounts", err)
+	_, err = st.SaveCategoryList(ctx, "", "x", nil)
+	mustErr("SaveCategoryList", err)
+
 	// friends.go
 	mustErr("AddFriend", st.AddFriend(ctx, 1, 2))
 	mustErr("RemoveFriend", st.RemoveFriend(ctx, 1, 2))

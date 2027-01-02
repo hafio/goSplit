@@ -30,7 +30,7 @@ that work with JavaScript off, installable as a PWA. No external services requir
 - Admin console to create, edit, deactivate and sign in users, with three roles: user,
   limited user (cannot create groups; the default for accounts you add, invite or import)
   and admin; admins also get an all-users activity list (deleted rows included), can edit
-  or delete any transaction, and can view any group read-only
+  or delete any transaction, can view any group read-only, and manage the category list
 
 Details in [docs/features.md](docs/features.md).
 

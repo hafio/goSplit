@@ -66,50 +66,6 @@ func firstAlnum(s string) rune {
 	return 0 // cov:ignore glue: a name word with no letter or digit adds no initial
 }
 
-// Category is one selectable expense category with its display emoji.
-type Category struct {
-	Name  string
-	Emoji string
-}
-
-// categoryList is the canonical, ordered set offered by the category picker.
-// Categories remain free text in the DB; unknown values fall back to the Other
-// emoji so imported or legacy categories still render.
-var categoryList = []Category{
-	{"Food & drink", "🍕"},
-	{"Groceries", "🛒"},
-	{"Home", "🏠"},
-	{"Transport", "🚕"},
-	{"Entertainment", "🎬"},
-	{"Utilities", "💡"},
-	{"Travel", "✈️"},
-	{"Health", "🏥"},
-	{"Gifts", "🎁"},
-	{"Coffee", "☕"},
-	{"Fuel", "⛽"},
-	{"Other", "📦"},
-}
-
-var categoryEmojiByName = func() map[string]string {
-	m := make(map[string]string, len(categoryList))
-	for _, c := range categoryList {
-		m[strings.ToLower(c.Name)] = c.Emoji
-	}
-	return m
-}()
-
-// categoryEmoji maps a stored category name to an emoji, case-insensitively,
-// with the Other box as the fallback.
-func categoryEmoji(cat string) string {
-	if e, ok := categoryEmojiByName[strings.ToLower(strings.TrimSpace(cat))]; ok {
-		return e
-	}
-	return "📦"
-}
-
-// categories returns the canonical category list (for the picker).
-func categories() []Category { return categoryList }
-
 // fieldErr looks up a per-field validation message. Pages that never set the
 // map at all pass an untyped nil here, so it tolerates that rather than forcing
 // every render path to remember an empty map -- a missing message must degrade

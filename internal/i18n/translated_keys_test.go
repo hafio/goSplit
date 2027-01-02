@@ -24,6 +24,12 @@ var translatedKeys = []string{
 	"group.summary", "group.total_spent", "group.col_paid", "group.col_share", "group.col_settled",
 	"group.col_balance", "group.by_category", "group.balance_hint", "group.check_ok", "group.check_bad",
 	"group.check_mark",
+	// Admin category list.
+	"title.admin_categories", "flash.categories_saved", "err.category_save", "admin.categories_intro",
+	"admin.category_add", "admin.category_emoji", "admin.category_position", "admin.category_default",
+	"admin.category_make_default", "admin.category_default_hint", "admin.category_rename_existing",
+	"admin.category_on_remove", "admin.category_leave", "admin.category_move_to", "admin.category_remove",
+	"admin.category_remove_confirm",
 }
 
 // TestTranslatedKeysInEveryLocale fails when a pinned key is missing or empty

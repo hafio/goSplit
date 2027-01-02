@@ -141,7 +141,7 @@
       </summary>
       {{range .Categories}}
       <div class="l-row">
-        <span class="cat">{{categoryEmoji .Name}}</span>
+        <span class="cat">{{$root.CategoryEmoji .Name}}</span>
         <div class="l-main"><div class="l-title">{{.Name}}</div></div>
         <div class="l-end"><span class="amt">{{money .Amount $cur}}</span>{{if .Percent}}<span class="lbl">{{.Percent}}</span>{{end}}</div>
       </div>

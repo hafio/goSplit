@@ -20,6 +20,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/hafio/gosplit/internal/category"
 	"github.com/hafio/gosplit/internal/i18n"
 	"github.com/hafio/gosplit/internal/money"
 	"github.com/hafio/gosplit/internal/store"
@@ -127,8 +128,6 @@ var funcs = template.FuncMap{
 	},
 	"initials":      initials,
 	"avatarColor":   avatarColor,
-	"categoryEmoji": categoryEmoji,
-	"categories":    categories,
 	"methodGlyph":   methodGlyph,
 	"currencyCodes": currencyCodes,
 	"queryWithout":  queryWithout,
@@ -143,31 +142,32 @@ var funcs = template.FuncMap{
 // pageFiles maps a logical page name to its content template file. Each page is
 // parsed together with layout.html and any partials.
 var pageFiles = map[string]string{
-	"login":          "login.html",
-	"register":       "register.html",
-	"forgot":         "forgot.html",
-	"reset":          "reset.html",
-	"message":        "message.html",
-	"balances":       "balances.html",
-	"friends":        "friends.html",
-	"friend":         "friend.html",
-	"groups":         "groups.html",
-	"group":          "group.html",
-	"expense_form":   "expense_form.html",
-	"expense_detail": "expense_detail.html",
-	"activity":       "activity.html",
-	"notifications":  "notifications.html",
-	"profile":        "profile.html",
-	"admin":          "admin.html",
-	"admin_backup":   "admin_backup.html",
-	"admin_activity": "admin_activity.html",
-	"admin_groups":   "admin_groups.html",
-	"recurring":      "recurring.html",
-	"convert":        "convert.html",
-	"import":         "import.html",
-	"bank":           "bank.html",
-	"collapse":       "collapse.html",
-	"settle_group":   "settle_group.html",
+	"login":            "login.html",
+	"register":         "register.html",
+	"forgot":           "forgot.html",
+	"reset":            "reset.html",
+	"message":          "message.html",
+	"balances":         "balances.html",
+	"friends":          "friends.html",
+	"friend":           "friend.html",
+	"groups":           "groups.html",
+	"group":            "group.html",
+	"expense_form":     "expense_form.html",
+	"expense_detail":   "expense_detail.html",
+	"activity":         "activity.html",
+	"notifications":    "notifications.html",
+	"profile":          "profile.html",
+	"admin":            "admin.html",
+	"admin_backup":     "admin_backup.html",
+	"admin_activity":   "admin_activity.html",
+	"admin_categories": "admin_categories.html",
+	"admin_groups":     "admin_groups.html",
+	"recurring":        "recurring.html",
+	"convert":          "convert.html",
+	"import":           "import.html",
+	"bank":             "bank.html",
+	"collapse":         "collapse.html",
+	"settle_group":     "settle_group.html",
 }
 
 // Fragment names a block of a page that htmx may swap on its own, keyed by the
@@ -293,9 +293,25 @@ type ViewData struct {
 	Page string
 	Path string
 	Data any
+	// LoadCategories fetches the instance's category list. It is a function so a
+	// page that shows no category costs no query; nil means the built-in list.
+	LoadCategories func() *category.Catalog
 
 	bundle *i18n.Bundle
 }
+
+func (v ViewData) catalog() *category.Catalog {
+	if v.LoadCategories == nil {
+		return category.Builtin()
+	}
+	return v.LoadCategories()
+}
+
+// CategoryList is what the category picker offers, in order.
+func (v ViewData) CategoryList() []category.Item { return v.catalog().Items }
+
+// CategoryEmoji is the emoji for a stored category name, on the list or not.
+func (v ViewData) CategoryEmoji(name string) string { return v.catalog().Emoji(name) }
 
 // T translates a key in the view's language (falls back to the key itself).
 func (v ViewData) T(key string) string {

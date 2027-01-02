@@ -100,7 +100,7 @@
   <a class="l-row{{if .Deleted}} dim{{end}}" href="/expenses/{{.ID}}" hx-target="body" hx-swap="morph:innerHTML" hx-indicator="body">
     <span class="dateblk"><b>{{.DateMonthAbbr}}</b><span>{{.DateDay}}</span></span>
     {{$netting := eq .SplitType "NETTING"}}
-    <span class="cat">{{if eq .SplitType "SETTLEMENT"}}💸{{else if eq .SplitType "ARCHIVE"}}🗂️{{else if $netting}}&#9878;&#65039;{{else}}{{categoryEmoji .Category}}{{end}}</span>
+    <span class="cat">{{if eq .SplitType "SETTLEMENT"}}💸{{else if eq .SplitType "ARCHIVE"}}🗂️{{else if $netting}}&#9878;&#65039;{{else}}{{$root.CategoryEmoji .Category}}{{end}}</span>
     <div class="l-main">
       <div class="l-title">{{if $netting}}{{$root.T "feed.netting"}}{{else}}{{.Name}}{{end}}{{if .Moved}} <span class="tag">{{$root.T "feed.moved"}}</span>{{else if .Deleted}} <span class="tag danger">{{$root.T "feed.deleted"}}</span>{{end}}</div>
       {{if $netting}}<div class="l-sub">{{$root.T "feed.netting_sub"}}{{if .GroupName}} &middot; {{.GroupName}}{{end}}</div>

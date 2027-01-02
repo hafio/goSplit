@@ -1,0 +1,76 @@
+{{define "content"}}
+{{$rows := .Data.Rows}}{{$rev := .Data.Rev}}{{$max := .Data.MaxName}}
+<div class="m-head adm-head">
+  <h1>{{.T "title.admin_categories"}}</h1>
+  <a class="a-btn sec sm" href="/admin"><svg class="icon"><use href="{{asset "icons.svg"}}#shield"></use></svg> {{.T "action.admin"}}</a>
+  <details class="add-inline">
+    <summary class="a-btn sec sm"><svg class="icon"><use href="{{asset "icons.svg"}}#plus"></use></svg> {{.T "admin.category_add"}}</summary>
+    <form method="post" action="/admin/categories/create" class="adm-editor" hx-disabled-elt="find button[type=submit]">
+      {{template "csrf" .CSRF}}
+      <input type="hidden" name="rev" value="{{$rev}}">
+      <div class="adm-grid">
+        <label>{{.T "form.name"}}<input type="text" name="new_name" required maxlength="{{$max}}"></label>
+        <label>{{.T "admin.category_emoji"}}<input type="text" name="emoji" autocomplete="off"></label>
+      </div>
+      <div class="adm-actions">
+        <button type="submit" class="a-btn sm"><svg class="icon"><use href="{{asset "icons.svg"}}#check"></use></svg> {{.T "admin.category_add"}}</button>
+      </div>
+    </form>
+  </details>
+</div>
+
+<p class="muted small">{{.T "admin.categories_intro"}}</p>
+
+<div class="card">
+  {{range $rows}}
+  {{$name := .Name}}
+  <details class="adm-exp">
+    <summary>
+      <div class="l-row">
+        <span class="cat">{{.Emoji}}</span>
+        <div class="l-main">
+          <div class="l-title">{{.Name}}{{if .Default}} <span class="tag role">{{$.T "admin.category_default"}}</span>{{end}}</div>
+          <div class="l-sub">{{$.T "group.expenses"}}: {{.Count}}</div>
+        </div>
+        <svg class="icon chev-d"><use href="{{asset "icons.svg"}}#chev-down"></use></svg>
+      </div>
+    </summary>
+    <div class="adm-editor">
+      <form method="post" action="/admin/categories/update" hx-disabled-elt="find button[type=submit]">
+        {{template "csrf" $.CSRF}}
+        <input type="hidden" name="rev" value="{{$rev}}">
+        <input type="hidden" name="name" value="{{.Name}}">
+        <div class="adm-grid">
+          <label>{{$.T "form.name"}}<input type="text" name="new_name" value="{{.Name}}" required maxlength="{{$max}}"></label>
+          <label>{{$.T "admin.category_emoji"}}<input type="text" name="emoji" value="{{.Emoji}}" autocomplete="off"></label>
+          <label>{{$.T "admin.category_position"}}<input type="number" name="position" value="{{.Position}}" min="1" max="{{len $rows}}"></label>
+        </div>
+        <div class="adm-actions">
+          {{if .Count}}<label class="check"><input type="checkbox" name="rename_existing" value="1"> {{$.T "admin.category_rename_existing"}} ({{.Count}})</label>{{end}}
+          {{if not .Default}}<label class="check"><input type="checkbox" name="default" value="1"> {{$.T "admin.category_make_default"}}</label>{{end}}
+        </div>
+        <div class="adm-actions">
+          <button type="submit" class="a-btn sm"><svg class="icon"><use href="{{asset "icons.svg"}}#check"></use></svg> {{$.T "action.save"}}</button>
+        </div>
+      </form>
+      {{if .Default}}
+      <p class="muted small">{{$.T "admin.category_default_hint"}}</p>
+      {{else}}
+      <form method="post" action="/admin/categories/remove" class="adm-actions" onsubmit="return confirm('{{$.T "admin.category_remove_confirm"}}')" hx-disabled-elt="find button[type=submit]">
+        {{template "csrf" $.CSRF}}
+        <input type="hidden" name="rev" value="{{$rev}}">
+        <input type="hidden" name="name" value="{{.Name}}">
+        {{if .Count}}
+        <select name="move_to" aria-label="{{$.T "admin.category_on_remove"}}">
+          <option value="">{{$.T "admin.category_leave"}} ({{.Count}})</option>
+          {{range $rows}}{{if ne .Name $name}}<option value="{{.Name}}">{{$.T "admin.category_move_to"}}: {{.Name}}</option>{{end}}{{end}}
+        </select>
+        {{end}}
+        <button type="submit" class="a-btn danger-ghost sm"><svg class="icon"><use href="{{asset "icons.svg"}}#trash"></use></svg> {{$.T "admin.category_remove"}}</button>
+      </form>
+      {{end}}
+    </div>
+  </details>
+  {{end}}
+</div>
+{{end}}

@@ -345,8 +345,8 @@ var tables = []Table{
 		},
 	},
 	{
-		// Write-only in the rest of the codebase: the only existing code path
-		// is the INSERTs in store/expenses.go, with no SELECT and no Go struct.
+		// No Go struct anywhere: the store inserts rows, totals them for the
+		// group summary and relabels their category, but never loads one.
 		// A dump built from typed store methods would lose the entire archive
 		// silently. Generic column-kind scanning captures it for free.
 		//

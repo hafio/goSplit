@@ -3,6 +3,7 @@
   <h1>{{.T "admin.users_title"}}</h1>
   <a class="a-btn sec sm" href="/admin/activity"><svg class="icon"><use href="{{asset "icons.svg"}}#list"></use></svg> {{.T "nav.activity"}}</a>
   <a class="a-btn sec sm" href="/admin/groups"><svg class="icon"><use href="{{asset "icons.svg"}}#home"></use></svg> {{.T "nav.groups"}}</a>
+  <a class="a-btn sec sm" href="/admin/categories"><svg class="icon"><use href="{{asset "icons.svg"}}#sliders"></use></svg> {{.T "title.admin_categories"}}</a>
   <a class="a-btn sec sm" href="/admin/backup"><svg class="icon"><use href="{{asset "icons.svg"}}#download"></use></svg> {{.T "nav.backup"}}</a>
   <details class="add-inline"{{if .Error}} open{{end}}>
     <summary class="a-btn sec sm"><svg class="icon"><use href="{{asset "icons.svg"}}#user-plus"></use></svg> {{.T "admin.add_user"}}</summary>

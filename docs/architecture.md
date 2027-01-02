@@ -38,6 +38,7 @@ internal/
   balance            debt simplification (min-cash-flow), pair folding and the netting
                      rewire, shared by the group page and the netting writer; the group
                      page's spending summary
+  category           the category list admins manage: validation, edits, emoji lookup
   money              int64 minor-unit parse and format; money is never a float
   auth               argon2id, sessions, CSRF, RequireUser/RequireAdmin middleware
   service            business logic; handlers stay thin
@@ -87,6 +88,21 @@ people and lands in the settled column, where a netting set cancels itself out.
 `balance.Mismatches` then compares each person's paid - share + settled with the debts the
 page is showing. Keep the two paths separate: the check is worth something only because
 they share no code between the participant rows and the result.
+
+### The category list governs input, not data
+
+`expenses.category` (and its copy in `archived_expenses`) is plain text with no key to
+anything. The list behind the picker is one JSON value in `app_metadata`, under
+`expense_categories`, so it needed no schema change and travels in every backup; with no row
+the built-in list applies. `internal/category` owns its format and rules, and
+`service.pickCategory` holds every added or edited expense to it. Nothing that totals or
+groups categories may read the list: those work from the stored names.
+
+A save compares the whole previous value (`UPDATE ... WHERE value = ?`), so two admins cannot
+overwrite each other, and the form carries the list's `rev` to catch a page that was already
+out of date. Renaming or moving existing expenses happens in the same transaction and leaves
+their `version` and `updated_at` alone. Names that leave the list while expenses may still
+carry them move to its `retired` part, which only the emoji lookup reads.
 
 ### Split inputs are kept only for the edit form
 
@@ -169,8 +185,9 @@ page and the Splitwise import.
 Collapse moves the original rows into `archived_expenses` and
 `archived_expense_participants` (kept for audit and for backups), and inserts one
 balance-preserving "Historical Transactions" expense per currency with a CSV of the
-originals in its note. The archive tables have one read path in the application: the group
-summary, because the synthetic entry holds only what was left owing, not what was spent.
+originals in its note. Two things in the application use the archive tables. Managing
+categories counts and renames in them as in `expenses`. And the group summary reads them,
+because the synthetic entry holds only what was left owing, not what was spent.
 `Store.GroupSpending` skips the entry and follows `archive_expense_id` to its originals,
 through nested collapses, for as long as the entry itself is live. Netting entries collapse like
 any other row; because each set is zero-sum per person, the nets stay exact.

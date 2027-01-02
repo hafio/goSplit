@@ -118,8 +118,11 @@ Add an expense to a group or directly with one or more friends; the target selec
 top of the form switches between them. Opened from a friend's page, a direct expense is
 just the two of you; opened from elsewhere, it starts with every friend included.
 Amounts are stored as integer minor units, never floats, and negative amounts are allowed.
-Each expense has a category from a built-in emoji-labelled list (its emoji is what the
-feed shows next to the date) and can carry a free-text note.
+Each expense has a category from an emoji-labelled list that [admins manage](#admin-console)
+(its emoji is what the feed shows next to the date) and can carry a free-text note. A new
+expense starts on the list's default, and the server refuses a category that is not on the
+list. Editing an expense whose category has since left the list keeps it unless you pick
+another.
 
 Five split methods:
 
@@ -348,6 +351,26 @@ expenses to, settle, or otherwise act on a group they are not in.
 link into the activity list. An admin can open any group's page read-only: its balances,
 simplified debts, summary and feed are all there, but none of the member controls (settle, add
 member, archive, the simplify toggle, collapse), and never its join link.
+
+**Categories** (`/admin/categories`) manages the list people pick from when they add or edit
+an expense: add, rename, reorder, change an emoji, choose the default, remove. It starts with
+a built-in list and applies to the whole instance. It controls input only: expenses store
+their category's name, and every total, such as a group's [summary](#groups), is worked out
+from those stored names. So two changes ask what to do with existing expenses:
+
+- **Renaming** leaves them under the old name unless you tick the box to rename it on them
+  too.
+- **Removing** leaves them as they are unless you choose a category to move them to, which
+  is also how to merge two categories.
+
+The count shown next to each category is the number of expenses such a change would touch,
+soft-deleted and collapsed ones included (the listing in a collapsed entry's note keeps the
+names it was written with). Expenses left under a name that is no longer on the list keep its
+emoji. A recurring expense copies its category from the original, so if that one was left
+under the old name, so are its new copies. To change your mind later, add the old name back
+and then remove it, moving its expenses. The default category cannot be removed until another
+one is the default, and the names the app uses for its own entries (settlement, conversion,
+netting, archive) are refused.
 
 ## See also
 

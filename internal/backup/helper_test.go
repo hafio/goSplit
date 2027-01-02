@@ -77,7 +77,7 @@ const bigAmount int64 = 9007199254740993
 //
 // Rows go in through raw SQL rather than the service layer so the archive
 // tables are covered too: archived_expenses and archived_expense_participants
-// have no struct and are only ever read as group totals, so nothing above the
+// have no struct and are only ever read in aggregate, so nothing above the
 // store could seed or verify them.
 func seedEverything(t *testing.T, st *store.Store) {
 	t.Helper()

@@ -39,9 +39,10 @@ func TestNew(t *testing.T) {
 	}
 }
 
-// TestTickGeneratesOnlyAsLeader: while another instance holds the lock a tick
-// does nothing -- a due recurrence stays due. Once this instance leads, a tick
-// generates it exactly once, and the next tick finds nothing due.
+// TestTickGeneratesOnlyAsLeader: while another instance holds the lock, or the
+// lock cannot be read, a tick does nothing -- a due recurrence stays due. Once
+// this instance leads, a tick generates it exactly once, and the next tick finds
+// nothing due.
 func TestTickGeneratesOnlyAsLeader(t *testing.T) {
 	ctx := context.Background()
 	svc := newSchedService(t)
@@ -78,6 +79,19 @@ func TestTickGeneratesOnlyAsLeader(t *testing.T) {
 	s.tick(ctx)
 	if n := generated(); n != 0 {
 		t.Fatalf("a follower generated %d expenses", n)
+	}
+
+	rename := func(from, to string) {
+		t.Helper()
+		if _, err := svc.Store.DB.Exec(`ALTER TABLE ` + from + ` RENAME TO ` + to); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rename("scheduler_locks", "scheduler_locks_away")
+	s.tick(ctx)
+	rename("scheduler_locks_away", "scheduler_locks")
+	if n := generated(); n != 0 {
+		t.Fatalf("a tick that could not read the lock generated %d expenses", n)
 	}
 
 	if _, err := svc.Store.DB.Exec(`UPDATE scheduler_locks SET expires_at = '2000-01-01T00:00:00.000Z' WHERE id = 'cleanup'`); err != nil {

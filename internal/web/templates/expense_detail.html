@@ -1,7 +1,7 @@
 {{define "content"}}
 {{with .Data}}
 <div class="m-head">
-  <span class="cat cat-lg">{{if eq .SplitType "SETTLEMENT"}}💸{{else if .IsArchive}}🗂️{{else if .IsNetting}}&#9878;&#65039;{{else}}{{categoryEmoji .Category}}{{end}}</span>
+  <span class="cat cat-lg">{{if eq .SplitType "SETTLEMENT"}}💸{{else if .IsArchive}}🗂️{{else if .IsNetting}}&#9878;&#65039;{{else}}{{$.CategoryEmoji .Category}}{{end}}</span>
   <div style="flex:1;min-width:0">
     <h1>{{if .IsNetting}}{{$.T "feed.netting"}}{{else}}{{.Name}}{{end}} {{if .Deleted}}<span class="tag danger">{{$.T "feed.deleted"}}</span>{{end}}</h1>
     <div class="l-sub">{{money .Amount .Currency}} {{.Currency}} · {{.Date}}</div>
@@ -26,7 +26,7 @@
        only its group and the two people it moves are worth showing. */}}
   {{if not .IsNetting}}
   <div class="l-row"><div class="l-main"><div class="l-sub">{{$.T "form.paid_by"}}</div></div><div class="l-end"><span class="amt">{{.PaidByName}}</span></div></div>
-  <div class="l-row"><div class="l-main"><div class="l-sub">{{$.T "detail.category"}}</div></div><div class="l-end">{{categoryEmoji .Category}} {{.Category}}</div></div>
+  <div class="l-row"><div class="l-main"><div class="l-sub">{{$.T "detail.category"}}</div></div><div class="l-end">{{$.CategoryEmoji .Category}} {{.Category}}</div></div>
   <div class="l-row"><div class="l-main"><div class="l-sub">{{$.T "form.split"}}</div></div><div class="l-end">{{.SplitType}}</div></div>
   {{end}}
   <div class="l-row"><div class="l-main"><div class="l-sub">{{$.T "detail.group"}}</div></div><div class="l-end">{{if .GroupName}}{{.GroupName}}{{else}}<span class="muted">{{$.T "detail.direct"}}</span>{{end}}</div></div>

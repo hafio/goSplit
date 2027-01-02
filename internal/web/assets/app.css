@@ -419,7 +419,7 @@ label.check input { width: auto; margin: 0; }
 
 /* admin user directory: collapsed rows expanding to an editor */
 .tag.role { background: var(--accent-soft); color: var(--accent); }
-.adm-head { flex-wrap: wrap; } /* title plus up to four buttons must fit a phone */
+.adm-head { flex-wrap: wrap; } /* title plus up to five buttons must fit a phone */
 .adm-exp { border-bottom: 1px solid var(--line); }
 .adm-exp:last-child { border-bottom: none; }
 .adm-exp.dim > summary { opacity: .55; }
@@ -435,6 +435,7 @@ label.check input { width: auto; margin: 0; }
 .adm-grid input, .adm-grid select { padding: .4rem .5rem; border-radius: 7px;
   background: var(--panel); color: var(--ink); font: inherit; font-size: .84rem; }
 .adm-actions { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .7rem; align-items: center; }
+.adm-actions select { max-width: 100%; }
 .adm-pw { display: flex; gap: .35rem; flex: 1; min-width: 210px; }
 .adm-pw input { flex: 1; min-width: 0; padding: .34rem .5rem; border-radius: 7px;
   background: var(--panel); color: var(--ink); font: inherit; font-size: .8rem; }

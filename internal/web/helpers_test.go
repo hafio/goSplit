@@ -3,6 +3,8 @@ package web
 import (
 	"strings"
 	"testing"
+
+	"github.com/hafio/gosplit/internal/category"
 )
 
 func TestInitials(t *testing.T) {
@@ -50,19 +52,18 @@ func TestAvatarColorStableAndInRange(t *testing.T) {
 	}
 }
 
-func TestCategoryEmoji(t *testing.T) {
-	cases := map[string]string{
-		"Food & drink": "🍕",
-		"food & drink": "🍕", // case-insensitive
-		"  Coffee ":    "☕", // trims
-		"Groceries":    "🛒",
-		"Rent":         "📦", // unknown → Other
-		"":             "📦",
+// TestViewDataCategories: a view uses the category list it was given, and the
+// built-in one when it was given none.
+func TestViewDataCategories(t *testing.T) {
+	var none ViewData
+	if got := none.CategoryList(); len(got) != len(category.Builtin().Items) || none.CategoryEmoji("coffee") != "☕" {
+		t.Errorf("without a list: %v, want the built-in one", got)
 	}
-	for in, want := range cases {
-		if got := categoryEmoji(in); got != want {
-			t.Errorf("categoryEmoji(%q)=%q want %q", in, got, want)
-		}
+	own := ViewData{LoadCategories: func() *category.Catalog {
+		return &category.Catalog{Default: "Pets", Items: []category.Item{{Name: "Pets", Emoji: "🐶"}}}
+	}}
+	if got := own.CategoryList(); len(got) != 1 || got[0].Name != "Pets" || own.CategoryEmoji("coffee") != "📦" {
+		t.Errorf("with its own list: %v", got)
 	}
 }
 
@@ -76,20 +77,5 @@ func TestAssetURLFingerprinted(t *testing.T) {
 	}
 	if want := "/static/nope.css"; assetURL("nope.css") != want {
 		t.Fatalf("assetURL(nope.css)=%q want %q", assetURL("nope.css"), want)
-	}
-}
-
-func TestCategoriesNonEmpty(t *testing.T) {
-	cs := categories()
-	if len(cs) == 0 {
-		t.Fatal("categories() empty")
-	}
-	for _, c := range cs {
-		if c.Name == "" || c.Emoji == "" {
-			t.Errorf("category with empty field: %+v", c)
-		}
-		if categoryEmoji(c.Name) != c.Emoji {
-			t.Errorf("categoryEmoji(%q) disagrees with list emoji %q", c.Name, c.Emoji)
-		}
 	}
 }

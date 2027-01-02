@@ -102,6 +102,10 @@ func (s *Service) AddExpense(ctx context.Context, in ExpenseInput) (*store.Expen
 	} else if err := s.assertRelated(ctx, in.ActorID, lineIDs(in.PaidBy, in.Lines)...); err != nil {
 		return nil, err
 	}
+	var err error
+	if in.Category, err = s.pickCategory(ctx, in.Category, ""); err != nil {
+		return nil, err
+	}
 	parts, err := s.buildParticipants(in)
 	if err != nil {
 		return nil, err
@@ -343,6 +347,9 @@ func (s *Service) MoveExpense(ctx context.Context, origID string, in ExpenseInpu
 		if err := s.assertRelated(ctx, owner, lineIDs(in.PaidBy, in.Lines)...); err != nil {
 			return nil, err
 		}
+	}
+	if in.Category, err = s.pickCategory(ctx, in.Category, orig.Category); err != nil {
+		return nil, err
 	}
 	parts, err := s.buildParticipants(in)
 	if err != nil {
@@ -659,7 +666,7 @@ func (s *Service) newExpense(in ExpenseInput) *store.Expense {
 	return &store.Expense{
 		ID:          store.NewUUID(),
 		Name:        in.Name,
-		Category:    orDefault(in.Category, "general"),
+		Category:    in.Category,
 		Amount:      in.Total,
 		SplitType:   string(in.Method),
 		ExpenseDate: in.ExpenseDate,

@@ -45,18 +45,19 @@
     {{if .Data.IsSettlement}}
     {{/* UpdateSettlement keeps the stored category, so a picker here would only
          look editable. */}}
-    <span class="pill static"><span class="cat-emo">{{categoryEmoji .Data.Category}}</span><span class="cat-lbl">{{.Data.Category}}</span></span>
+    <span class="pill static"><span class="cat-emo">{{$.CategoryEmoji .Data.Category}}</span><span class="cat-lbl">{{.Data.Category}}</span></span>
     {{else}}
     <details class="picker" data-picker="category">
-      <summary class="pill" aria-haspopup="true"><span class="cat-emo">{{categoryEmoji .Data.Category}}</span><span class="cat-lbl">{{.Data.Category}}</span></summary>
+      <summary class="pill" aria-haspopup="true"><span class="cat-emo">{{$.CategoryEmoji .Data.Category}}</span><span class="cat-lbl">{{.Data.Category}}</span></summary>
       <div class="picker-panel grid" role="menu">
-        <label class="picker-opt picker-cat"><input type="radio" name="category" value="{{.Data.Category}}" checked><em>{{categoryEmoji .Data.Category}}</em>{{.Data.Category}}</label>
-        {{range categories}}{{if ne .Name $.Data.Category}}<label class="picker-opt picker-cat"><input type="radio" name="category" value="{{.Name}}"><em>{{.Emoji}}</em>{{.Name}}</label>{{end}}{{end}}
+        <label class="picker-opt picker-cat"><input type="radio" name="category" value="{{.Data.Category}}" checked><em>{{$.CategoryEmoji .Data.Category}}</em>{{.Data.Category}}</label>
+        {{range $.CategoryList}}{{if ne .Name $.Data.Category}}<label class="picker-opt picker-cat"><input type="radio" name="category" value="{{.Name}}"><em>{{.Emoji}}</em>{{.Name}}</label>{{end}}{{end}}
       </div>
     </details>
     {{end}}
     <input class="desc" type="text" name="name" value="{{.Data.Name}}" required placeholder="{{.T "form.description"}}" aria-label="{{.T "form.description"}}">
   </div>
+  {{with fieldErr .Data.FieldErrors "category"}}<p class="field-err">{{.}}</p>{{end}}
   {{with fieldErr .Data.FieldErrors "name"}}<p class="field-err">{{.}}</p>{{end}}
 
   {{if not .Data.IsSettlement}}

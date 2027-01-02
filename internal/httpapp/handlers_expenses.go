@@ -50,9 +50,9 @@ func fieldErrorf(field, format string, args ...any) *fieldError {
 
 // fieldErrorsFor maps an error onto the fields it should render against. A
 // tagged fieldError lands on its own field; the settlement guards land on the
-// amount hero, which is where both the amount and its currency are entered; the
-// split engine's set-level failures land on the participant list; anything else
-// is left to the banner.
+// amount hero, which is where both the amount and its currency are entered; a
+// category off the list lands on the picker; the split engine's set-level
+// failures land on the participant list; anything else is left to the banner.
 //
 // The service layer raises these as sentinels rather than fieldErrors because
 // fieldError lives here: services must not depend on the HTTP layer, the same
@@ -67,6 +67,8 @@ func fieldErrorsFor(err error) map[string]string {
 	switch {
 	case errors.Is(err, service.ErrSettlementAmount), errors.Is(err, service.ErrSettlementCurrency):
 		out["amount"] = err.Error()
+	case errors.Is(err, service.ErrCategory):
+		out["category"] = err.Error()
 	case errors.Is(err, split.ErrPercentSum), errors.Is(err, split.ErrExactSum),
 		errors.Is(err, split.ErrShareUnits), errors.Is(err, split.ErrNegativeBP),
 		errors.Is(err, split.ErrNoParticipants), errors.Is(err, split.ErrDuplicateUser),
@@ -216,7 +218,7 @@ func (s *Server) handleExpenseNew(w http.ResponseWriter, r *http.Request) {
 	}
 	s.render(w, r, "expense_form", "expense.add", map[string]any{
 		"Heading": s.tr(r, "expense.add"), "Action": "/expenses",
-		"Name": name, "Category": "general", "AmountStr": amount,
+		"Name": name, "Category": s.Svc.Categories(r.Context()).Default, "AmountStr": amount,
 		"Currency": currency, "Date": date,
 		"PaidBy": me.ID, "Method": "EQUAL", "Methods": allMethods,
 		"Candidates": cands, "GroupIDStr": groupIDStr,
@@ -424,9 +426,10 @@ func (s *Server) renderExpenseError(w http.ResponseWriter, r *http.Request, msg 
 	if id, ok := atoi64(r.FormValue("paid_by")); ok {
 		paidBy = id
 	}
+	cat := s.formCategory(r.Context(), r.FormValue("category"), s.Svc.Categories(r.Context()).Default)
 	s.renderErr(w, r, "expense_form", "expense.add", map[string]any{
 		"Heading": s.tr(r, "expense.add"), "Action": "/expenses",
-		"Name": r.FormValue("name"), "Category": r.FormValue("category"),
+		"Name": r.FormValue("name"), "Category": cat,
 		"AmountStr": r.FormValue("amount"), "Currency": r.FormValue("currency"),
 		"Date": r.FormValue("date"), "PaidBy": paidBy, "Method": r.FormValue("method"),
 		"Methods": allMethods, "Candidates": cands, "GroupIDStr": r.FormValue("group_id"),
@@ -969,6 +972,7 @@ func (s *Server) renderMoveError(ctx context.Context, w http.ResponseWriter, r *
 	}
 	data := s.moveFormData(ctx, r, me, e, cands, method, effGroup, effGroup != curGroup)
 	applySubmittedFields(data, r)
+	data["Category"] = s.formCategory(ctx, r.FormValue("category"), e.Category)
 	status := http.StatusBadRequest
 	msg := err.Error()
 	if errors.Is(err, store.ErrStaleExpense) {
@@ -990,9 +994,6 @@ func (s *Server) renderMoveError(ctx context.Context, w http.ResponseWriter, r *
 func applySubmittedFields(data map[string]any, r *http.Request) {
 	if v := r.FormValue("name"); v != "" {
 		data["Name"] = v
-	}
-	if v := r.FormValue("category"); v != "" { // cov:ignore glue: echoes one more posted field on an error re-render
-		data["Category"] = v
 	}
 	if v := r.FormValue("amount"); v != "" {
 		data["AmountStr"] = v

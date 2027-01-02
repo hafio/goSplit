@@ -1,45 +1,45 @@
-# Graph Report - goSplit  (2026-12-30)
+# Graph Report - goSplit  (2027-01-03)
 
 ## Corpus Check
-- 243 files · ~253,125 words
+- 251 files · ~260,700 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 6, .example 1, .webmanifest 1)
 
 ## Summary
-- 2646 nodes · 12106 edges · 144 communities (96 shown, 48 thin omitted)
-- Extraction: 84% EXTRACTED · 16% INFERRED · 0% AMBIGUOUS · INFERRED: 1985 edges (avg confidence: 0.85)
+- 2707 nodes · 12586 edges · 144 communities (95 shown, 49 thin omitted)
+- Extraction: 82% EXTRACTED · 18% INFERRED · 0% AMBIGUOUS · INFERRED: 2269 edges (avg confidence: 0.85)
 - Token cost: 476,098 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `38176481`
+- Built from commit: `3d657e60`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- Server
+- helpers.go
 - newTestService
 - idiomorph-ext.min.js
 - NewManager
 - Base Layout
-- testing.T
+- Load
 - .handleExpenseMovePage
-- .Dump
+- .dumpTable
 - openTestStore
 - provider_test.go
 - ExpenseRecurrence
 - configuration.md
-- Group
-- Format
+- Data model
+- .handleGroupSettlePage
 - Group Detail Page
 - crypto_test.go
 - time.Duration
 - DecodeColumn
 - database/sql query layer (as-built)
 - dev.sh
-- helpers.go
-- .queryExpenses
+- net/http.Handler
+- New
 - currency/zz_coverage_test.go
-- schema_test.go
+- Catalog
 - index.go
 - context.Context
 - convert.js
@@ -51,7 +51,7 @@
 - Method
 - Auth (magic-link + password)
 - SQLite default (no DB container)
-- mail_test.go
+- serveFakeSMTP
 - Currency conversion (pluggable providers)
 - dev.ps1
 - Features
@@ -60,26 +60,26 @@
 - expense_form.js
 - index_test.go
 - tripHarness
-- ExpenseParticipant
+- .CreateGroup
 - adminHarness
 - with
-- User
+- Service
 - covfilter/main.go
-- jobs_test.go
+- .render
 - GoSplit UI Icon Sprite Sheet
 - push.js
 - Golden Scenario regression fixture
 - countRows
-- Renderer
+- .vd
 - harness
 - gosplit/main.go
 - Config
 - bank.js
 - GoSplit App Icon
 - newTestRunner
-- .netGroup
+- runPathsCLI
 - Development
-- safeNext
+- recovery_test.go
 - httpapp/split_inputs_test.go
 - sw.js
 - Architecture
@@ -87,14 +87,14 @@
 - web/theme_test.go
 - env
 - BackupSchedule
-- Table
-- Notification
+- pathsCfg
+- categoryFixture
 - countOf
 - userByEmail
 - run
 - jobs
 - covPair
-- LineFromInput
+- web/zz_coverage_test.go
 - New
 - htmx.min.js
 - github.com/hafio/gosplit
@@ -108,14 +108,14 @@
 - extractToken
 - render_fragment_test.go
 - image
-- covUserMap
-- CheckAutoRestore
+- .handleExpenseMovePage
+- Bundle
 - PlaidProvider
-- i18n.go
+- Simplify
 - tag.yml
 - nullInt
-- EnsureWritableDir
-- Service
+- PruneOldArchives
+- summaryHarness
 - steps
 - Filter Bar Partial
 - Filtered activity feed
@@ -143,46 +143,46 @@
 - Splitwise import
 - Web Push notifications (VAPID)
 - binaries
-- Service
+- i18n_test.go
 - Open
 - newOverrideFixture
 - SMTPMailer
-- httpapp/zz_coverage3_test.go
 - NoneProvider
-- countingRates
-- .buildBatches
 - covErrRates
-- body
+- countingRates
 - fakeRates
-- Header
+- TestPollableCoversListPagesOnly
+- body
 - LogMailer
+- Validated
+- .serveAsset
 - push/push_test.go
 - ownerOf
 - covFailMailer
 
 ## God Nodes (most connected - your core abstractions)
-1. `body()` - 192 edges
-2. `Server` - 137 edges
+1. `body()` - 194 edges
+2. `Server` - 144 edges
 3. `newHarness()` - 134 edges
-4. `Store` - 117 edges
-5. `newTestService()` - 98 edges
-6. `ctxTimeout()` - 70 edges
-7. `Expense` - 63 edges
-8. `User` - 60 edges
-9. `openTestStore()` - 59 edges
+4. `Store` - 112 edges
+5. `newTestService()` - 101 edges
+6. `ctxTimeout()` - 72 edges
+7. `Expense` - 65 edges
+8. `openTestStore()` - 61 edges
+9. `User` - 60 edges
 10. `covUser()` - 59 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Notifications are a record, not a view` --references--> `ViewData`  [INFERRED]
+  docs/architecture.md → internal/web/view.go
 - `How settings are read` --references--> `f()`  [INFERRED]
   docs/configuration.md → internal/web/assets/idiomorph-ext.min.js
 - `How settings are read` --references--> `F()`  [INFERRED]
   docs/configuration.md → internal/web/assets/htmx.min.js
-- `The group summary is a second derivation` --references--> `Summarize()`  [INFERRED]
-  docs/architecture.md → internal/balance/summary.go
 - `The group summary is a second derivation` --references--> `Mismatches()`  [INFERRED]
   docs/architecture.md → internal/balance/summary.go
-- `app service` --conceptually_related_to--> `SplitPro (Go rebuild)`  [INFERRED]
-  docker-compose.yml → README.md
+- `The group summary is a second derivation` --references--> `Summarize()`  [INFERRED]
+  docs/architecture.md → internal/balance/summary.go
 
 ## Import Cycles
 - None detected.
@@ -194,123 +194,119 @@
 - **Base layout content-block pattern** — internal_web_templates_activity_page, internal_web_templates_admin_page, internal_web_templates_balances_page, internal_web_templates_bank_page, internal_web_templates_convert_page, internal_web_templates_expense_detail_page, internal_web_templates_expense_form_page, internal_web_templates_forgot_page, internal_web_templates_friend_page, internal_web_templates_friends_page, internal_web_templates_group_page [INFERRED 0.85]
 - **Expense lifecycle flow** — internal_web_templates_expense_form_page, internal_web_templates_expense_detail_page, internal_web_templates_route_expense_new, internal_web_templates_route_expense_move, internal_web_templates_route_expense_delete [INFERRED 0.85]
 
-## Communities (144 total, 48 thin omitted)
+## Communities (144 total, 49 thin omitted)
 
-### Community 0 - "Server"
-Cohesion: 0.13
-Nodes (5): archiveInfo, Server, writeJobJSON(), isBackgroundRequest(), navSlug()
+### Community 0 - "helpers.go"
+Cohesion: 0.14
+Nodes (11): safeNext(), TestSafeNextRefusesOffSiteTargets(), avatarColor(), currencyCodes(), firstAlnum(), initials(), methodGlyph(), TestAvatarColorStableAndInRange() (+3 more)
 
 ### Community 1 - "newTestService"
-Cohesion: 0.07
-Nodes (52): TestAdminCreateUser(), TestAdminSetPasswordRevokesSessions(), TestArchiveNothing(), TestCreateConversionExact(), TestCreateConversionExactDatesABlankDateToday(), TestDeleteExpenseRejectsStaleVersion(), TestAddFriendToGroup(), TestToggleHiddenFriendKeepsTheOthers() (+44 more)
+Cohesion: 0.06
+Nodes (61): TestAdminCreateUser(), TestAdminSetPasswordRevokesSessions(), TestArchiveNothing(), TestPickCategory(), TestCreateConversionExact(), TestCreateConversionExactDatesABlankDateToday(), TestDeleteExpenseRejectsStaleVersion(), TestAddFriendToGroup() (+53 more)
 
 ### Community 2 - "idiomorph-ext.min.js"
 Cohesion: 0.28
 Nodes (15): a(), c(), d(), e(), f(), h(), i(), l() (+7 more)
 
 ### Community 3 - "NewManager"
-Cohesion: 0.08
-Nodes (35): CSRFFrom(), NewManager(), UserFrom(), HashPassword(), RandomToken(), TestHashPassword_Empty(), TestHashVerifyRoundTrip(), TestRandomTokenUnique() (+27 more)
+Cohesion: 0.17
+Nodes (26): CSRFFrom(), NewManager(), UserFrom(), RandomToken(), TestRandomTokenUnique(), covNewUser(), covOKHandler(), covOpenStore() (+18 more)
 
 ### Community 4 - "Base Layout"
 Cohesion: 0.08
 Nodes (40): Balance, Group, Groups Page, Route GET /groups/{id} (Group Detail), Route POST /groups/create, Splitwise Import Page, Route POST /import/splitwise, Base Layout (+32 more)
 
-### Community 5 - "testing.T"
-Cohesion: 0.04
-Nodes (83): inspectDir(), probeDir(), TestInspectDirEmptyPath(), TestInspectDirMissing(), TestInspectDirMissingUnderAnUnwritableParent(), TestInspectDirNotADirectory(), TestInspectDirUnwritable(), TestInspectDirWritable() (+75 more)
+### Community 5 - "Load"
+Cohesion: 0.07
+Nodes (33): sanitizeErr(), TestSanitizeErr(), TestSanitizeErrTruncates(), backupEnv(), TestBackupCronAccepted(), TestBackupCronInvalidFailsLoud(), TestBackupCronWithoutDirFailsLoud(), TestBackupDefaults() (+25 more)
 
 ### Community 6 - ".handleExpenseMovePage"
-Cohesion: 0.15
-Nodes (12): candidate, fieldError, fieldErrorf(), fieldErrorsFor(), formVersion(), parseExpenseInput(), parseSettlementInput(), prefillDerived() (+4 more)
+Cohesion: 0.10
+Nodes (21): fieldError, fieldErrorf(), fieldErrorsFor(), formVersion(), parseExpenseInput(), parseSettlementInput(), TestFieldErrorsFor(), TestFormVersionFailsClosed() (+13 more)
 
-### Community 7 - ".Dump"
-Cohesion: 0.16
-Nodes (9): queryer, WriteHeader(), b64(), Runner, readMigrationVersions(), writeTarFile(), TestHeaderRejectsAbsurdKDFParameters(), SweepStalePartials() (+1 more)
+### Community 7 - ".dumpTable"
+Cohesion: 0.23
+Nodes (6): queryer, readMigrationVersions(), writeTarFile(), safeUploadRel(), TestSafeUploadRelAcceptsOrdinaryPaths(), TestSafeUploadRelRejectsUnencodablePaths()
 
 ### Community 8 - "openTestStore"
-Cohesion: 0.06
-Nodes (60): amountPtr(), expenseNames(), nullGroup(), TestListAllActivity(), TestListAllGroupsAndCounts(), TestAppliedMigrationsMatchesEmbedded(), TestEmbeddedMigrationsAreSortedAndNamed(), TestUserNetByExpense() (+52 more)
+Cohesion: 0.04
+Nodes (103): inspectDir(), probeDir(), TestInspectDirEmptyPath(), TestInspectDirMissing(), TestInspectDirMissingUnderAnUnwritableParent(), TestInspectDirNotADirectory(), TestInspectDirUnwritable(), TestInspectDirWritable() (+95 more)
 
 ### Community 9 - "provider_test.go"
 Cohesion: 0.26
 Nodes (12): roundTripFunc, New(), jsonResp(), plaidStub(), TestBaseURL(), TestCreateLinkToken(), TestExchangePublicToken(), TestFetchTransactions() (+4 more)
 
 ### Community 10 - "ExpenseRecurrence"
-Cohesion: 0.18
-Nodes (7): Service, Service, toISO(), todayISO(), TestGetRateWithoutADateRefreshesDaily(), ExpenseRecurrence, scanRecurrence()
+Cohesion: 0.36
+Nodes (3): toISO(), ExpenseRecurrence, scanRecurrence()
 
 ### Community 11 - "configuration.md"
 Cohesion: 0.41
 Nodes (6): app service, splitpro-data volume, All pages, GoSplit documentation, Start here, SplitPro (Go rebuild)
 
-### Community 12 - "Group"
-Cohesion: 0.08
-Nodes (21): Balances are derived, never stored, Collapsing history, Data model, Netting entries, Notifications are a record, not a view, Optimistic concurrency on expenses, Roles are a free-text column, Split inputs are kept only for the edit form (+13 more)
+### Community 12 - "Data model"
+Cohesion: 0.15
+Nodes (13): Balances are derived, never stored, Collapsing history, Data model, Netting entries, Notifications are a record, not a view, Optimistic concurrency on expenses, Split inputs are kept only for the edit form, The category list governs input, not data (+5 more)
 
-### Community 13 - "Format"
-Cohesion: 0.16
-Nodes (12): groupSettleSuggestion(), allDigits(), decimals(), Format(), FormatWithCode(), Parse(), pow10(), TestFormat() (+4 more)
+### Community 13 - ".handleGroupSettlePage"
+Cohesion: 0.22
+Nodes (9): nameCache, settlementRow, summaryCard, summaryCategory, summaryPerson, TestPercentOf(), groupSettleSuggestion(), percentOf() (+1 more)
 
 ### Community 14 - "Group Detail Page"
 Cohesion: 0.08
 Nodes (44): Activity Item Entity, Activity Page, Admin Users Page, Balance Entity, Balances Page, Bank Link Client Script, Bank Transactions Page, Bank Transaction Entity (+36 more)
 
 ### Community 15 - "crypto_test.go"
-Cohesion: 0.20
-Nodes (23): NewSealWriter(), frameAt(), open(), seal(), TestDuplicatedFrameFails(), TestEmptyPayloadStillTerminates(), TestFingerprintDistinguishesSecrets(), TestFingerprintDoesNotRevealSealKey() (+15 more)
+Cohesion: 0.22
+Nodes (22): frameAt(), open(), seal(), TestDuplicatedFrameFails(), TestEmptyPayloadStillTerminates(), TestFingerprintDistinguishesSecrets(), TestFingerprintDoesNotRevealSealKey(), TestFingerprintIsStable() (+14 more)
 
 ### Community 16 - "time.Duration"
-Cohesion: 0.19
-Nodes (6): acquireWithRenewal(), FromNow(), NewNanoID(), TestCovIDGenerators(), Scheduler, Session
+Cohesion: 0.25
+Nodes (5): acquireWithRenewal(), FromNow(), NewNanoID(), TestCovIDGenerators(), Scheduler
 
 ### Community 17 - "DecodeColumn"
-Cohesion: 0.14
+Cohesion: 0.12
 Nodes (16): Column, ColumnKind, DecodeColumn(), isJSONNull(), isJSONSpace(), ScanDest(), TestDecodeBoolBindsPerEngine(), TestDecodeColumnRejectsBareNumber() (+8 more)
 
 ### Community 19 - "dev.sh"
 Cohesion: 0.16
 Nodes (26): c(), docker_linux(), expand(), finish(), host_arch(), host_os(), log_begin(), NO_COLOR (+18 more)
 
-### Community 20 - "helpers.go"
-Cohesion: 0.19
-Nodes (10): avatarColor(), categories(), categoryEmoji(), firstAlnum(), initials(), TestAvatarColorStableAndInRange(), TestCategoriesNonEmpty(), TestCategoryEmoji() (+2 more)
+### Community 20 - "net/http.Handler"
+Cohesion: 0.15
+Nodes (8): Manager, extendDeadlines(), maxUploadBytes(), privateResponses(), isRestorePoll(), isSafeMethod(), cacheControl(), requestLogger()
 
-### Community 21 - ".queryExpenses"
-Cohesion: 0.24
-Nodes (5): BuildLikePattern(), scanExpense(), TestBuildLikePattern(), ExpenseFilter, GroupScope
+### Community 21 - "New"
+Cohesion: 0.20
+Nodes (9): parseLogLevel(), run(), New(), Mailer, New(), TestNewLogMailerWhenSMTPUnset(), TestNewSMTPMailerWhenHostSet(), New() (+1 more)
 
 ### Community 22 - "currency/zz_coverage_test.go"
-Cohesion: 0.24
-Nodes (19): covRoundTripFunc, covClient(), covJSONResp(), TestFrankfurterRateMalformedJSON(), TestFrankfurterRateMissingRate(), TestFrankfurterRateStatusError(), TestFrankfurterRateSuccess(), TestFrankfurterRateTransportError() (+11 more)
+Cohesion: 0.12
+Nodes (24): covRoundTripFunc, FrankfurterProvider, OpenExchangeRatesProvider, defaultClient(), NewProvider(), covClient(), covJSONResp(), TestFrankfurterRateMalformedJSON() (+16 more)
 
-### Community 23 - "schema_test.go"
-Cohesion: 0.16
-Nodes (17): SameMigrationSet(), DeleteOrder(), InsertOrder(), isBareIdent(), TableCount(), TestDeleteOrderIsExactReverse(), TestInsertOrderSatisfiesForeignKeys(), TestInsertOrderStartsWithUsers() (+9 more)
+### Community 23 - "Catalog"
+Cohesion: 0.11
+Nodes (21): Catalog, Edit, Item, categoryRow, Builtin(), clean(), indexOf(), Key() (+13 more)
 
 ### Community 24 - "index.go"
-Cohesion: 0.13
-Nodes (23): countingReader, Entry, EntryKind, Index, Limits, Opener, opener, decodeManifest() (+15 more)
+Cohesion: 0.14
+Nodes (19): countingReader, Entry, EntryKind, Index, Limits, Opener, Table, NewOpenReader() (+11 more)
 
 ### Community 25 - "context.Context"
-Cohesion: 0.09
-Nodes (3): nowISO(), PushSubscription, Store
+Cohesion: 0.07
+Nodes (10): HashPassword(), TestHashPassword_Empty(), TestHashVerifyRoundTrip(), TestVerifyPassword_InvalidHash(), VerifyPassword(), nowISO(), scanNotification(), PushSubscription (+2 more)
 
 ### Community 26 - "convert.js"
 Cohesion: 0.37
 Nodes (13): dec(), fetchRate(), fmt(), labels(), num(), recomputeTo(), setSrc(), setValue() (+5 more)
 
 ### Community 27 - ".render"
-Cohesion: 0.09
-Nodes (24): expenseDetailView, expenseRow, monthGroup, nameCache, notificationRow, participantView, settlementRow, summaryCard (+16 more)
+Cohesion: 0.11
+Nodes (16): expenseRow, monthGroup, notificationRow, TestFeedDateParts(), TestGroupByMonth(), applyFeedLimit(), dateOnly(), feedDateParts() (+8 more)
 
 ### Community 32 - "Method"
-Cohesion: 0.07
-Nodes (43): formatValue(), lineForMethod(), orZero(), prefillStored(), rebalanceToTarget(), sumTarget(), valueForMethod(), TestPrefillStoredKeepsCompleteSet() (+35 more)
-
-### Community 35 - "mail_test.go"
-Cohesion: 0.18
-Nodes (9): New(), serveFakeSMTP(), startTLSRelay(), TestLogMailerSend(), TestNewLogMailerWhenSMTPUnset(), TestNewSMTPMailerWhenHostSet(), TestSMTPMailerDialError(), TestSMTPMailerRefusesAnUntrustedRelay() (+1 more)
+Cohesion: 0.06
+Nodes (47): formatValue(), lineForMethod(), orZero(), prefillStored(), rebalanceToTarget(), sumTarget(), valueForMethod(), TestPrefillStoredKeepsCompleteSet() (+39 more)
 
 ### Community 37 - "dev.ps1"
 Cohesion: 0.18
@@ -321,48 +317,48 @@ Cohesion: 0.10
 Nodes (20): Admin console, Balances and activity, Bank sync (optional), Collapsing history, Currency conversion, Expenses, Features, Filtering (+12 more)
 
 ### Community 39 - "Expense"
-Cohesion: 0.16
-Nodes (14): ExpenseInput, Service, SettlementInput, Immutable(), IsConversion(), lineIDs(), logAdminOverride(), movable() (+6 more)
+Cohesion: 0.06
+Nodes (31): expenseDetailView, participantView, prefillDerived(), prefillEdit(), buildHistoricalCSV(), dateOnly(), sortedInt64Keys(), sortedStrKeys() (+23 more)
 
 ### Community 40 - "Transaction"
 Cohesion: 0.10
-Nodes (6): Disabled, Provider, Transaction, Service, bankData, covBank
+Nodes (5): Disabled, Provider, Transaction, bankData, covBank
 
 ### Community 41 - "expense_form.js"
 Cohesion: 0.44
 Nodes (9): amountMinor(), currentMethod(), decimals(), fmt(), renderPreview(), symbol(), wire(), wireOnce() (+1 more)
 
 ### Community 42 - "index_test.go"
-Cohesion: 0.28
-Nodes (27): craftEntry, ReadHeader(), tablePartName(), assertNothingOutside(), baselineEntries(), baselineManifest(), craftArchive(), itoa() (+19 more)
+Cohesion: 0.25
+Nodes (29): craftEntry, ReadHeader(), tablePartName(), b64(), assertNothingOutside(), baselineEntries(), baselineManifest(), craftArchive() (+21 more)
 
 ### Community 43 - "tripHarness"
-Cohesion: 0.08
-Nodes (46): adminOutsiderHarness(), expenseByName(), TestAdminActivityFilters(), TestAdminActivityListsEveryoneNeutrally(), TestAdminActivityShowAllKeepsFilters(), TestAdminCannotAddToForeignGroup(), TestAdminDeleteReturnsToAdminFeed(), TestAdminEditsAnyonesExpenseUntouched() (+38 more)
+Cohesion: 0.10
+Nodes (35): TestAdminActivityFilters(), TestAdminActivityShowAllKeepsFilters(), TestBuildRowsViewerZeroIsNeutral(), TestBalancesNoteOnlyWithBalances(), settlementPath(), TestEditSettlementGroupMoveNeedsAck(), TestEditSettlementHidesFixedFieldPickers(), TestEditSettlementKeepsZeroDecimalCurrency() (+27 more)
 
-### Community 44 - "ExpenseParticipant"
+### Community 44 - ".CreateGroup"
 Cohesion: 0.16
-Nodes (12): scanBalances(), inPlaceholders(), buildAmounts(), generateGolden(), mod(), sharesFor(), NewUUID(), ExpenseParticipant (+4 more)
+Nodes (11): Roles are a free-text column, buildAmounts(), generateGolden(), mod(), seedGolden(), sharesFor(), TestNotificationDBErrors(), orDefault() (+3 more)
 
 ### Community 45 - "adminHarness"
-Cohesion: 0.10
-Nodes (24): adminHarness(), harness, tableCounts(), TestAdminPageLinksToBackup(), TestBackupDownloadLinkNotBoosted(), TestBackupDownloadRejectsHostileNames(), TestBackupDownloadServesArchive(), TestBackupGenerateAndDownloadRoundTrip() (+16 more)
+Cohesion: 0.09
+Nodes (25): adminHarness(), harness, tableCounts(), TestAdminPageLinksToBackup(), TestBackupDownloadLinkNotBoosted(), TestBackupDownloadRejectsHostileNames(), TestBackupDownloadServesArchive(), TestBackupGenerateAndDownloadRoundTrip() (+17 more)
 
 ### Community 46 - "with"
 Cohesion: 0.07
 Nodes (30): with, build-args, cache-from, cache-to, context, exit-code, fetch-depth, file (+22 more)
 
-### Community 47 - "User"
-Cohesion: 0.13
-Nodes (7): friendRow, absInt64(), displayName(), friendSettlePrefill(), User, scanUser(), CumulatedBalance
+### Community 47 - "Service"
+Cohesion: 0.07
+Nodes (11): Provider, nullStr(), swGet(), nullableString(), Notification, User, ValidRole(), scanUser() (+3 more)
 
 ### Community 48 - "covfilter/main.go"
 Cohesion: 0.13
 Nodes (26): block, marker, pos, span, unit, applyMarkers(), directive(), main() (+18 more)
 
-### Community 49 - "jobs_test.go"
-Cohesion: 0.20
-Nodes (17): NewJobTracker(), sanitizeErr(), TestDiscardAllPendingReleasesEverything(), TestDiscardPendingReleases(), TestJobTrackerLifecycle(), TestJobTrackerRecordsFailure(), TestJobTrackerUnknownToken(), TestPruneDropsExpiredJobsAndPending() (+9 more)
+### Community 49 - ".render"
+Cohesion: 0.19
+Nodes (3): friendRow, absInt64(), friendSettlePrefill()
 
 ### Community 50 - "GoSplit UI Icon Sprite Sheet"
 Cohesion: 0.40
@@ -373,24 +369,24 @@ Cohesion: 0.57
 Nodes (6): b64ToUint8(), csrf(), enable(), test(), wire(), wireOnce()
 
 ### Community 53 - "countRows"
-Cohesion: 0.14
-Nodes (17): TestAdminGetsNoGroupLevelPowers(), TestIsAdminFailsClosed(), countRows(), mkExp(), netByUser(), TestArchiveCSVNoteFormat(), TestArchiveDirectPreservesNet(), TestArchiveGroupPreservesNet() (+9 more)
-
-### Community 54 - "Renderer"
 Cohesion: 0.15
-Nodes (6): Manager, New(), Renderer, ViewData, htmlHeaders(), setServerTiming()
+Nodes (16): TestIsAdminFailsClosed(), countRows(), mkExp(), netByUser(), TestArchiveCSVNoteFormat(), TestArchiveDirectPreservesNet(), TestArchiveGroupPreservesNet(), TestArchiveMultiCurrency() (+8 more)
+
+### Community 54 - ".vd"
+Cohesion: 0.21
+Nodes (5): navSlug(), htmlHeaders(), setServerTiming(), Renderer, ViewData
 
 ### Community 55 - "harness"
-Cohesion: 0.15
-Nodes (8): TestBackupRoutesRejectAnonymous(), harness, TestCSRFRejected(), TestFullFlow(), TestHealth(), TestLoginRequiredRedirect(), TestPageNoStoreHeaders(), TestStaticCacheHeaders()
+Cohesion: 0.20
+Nodes (7): harness, TestCSRFRejected(), TestFullFlow(), TestHealth(), TestLoginRequiredRedirect(), TestPageNoStoreHeaders(), TestStaticCacheHeaders()
 
 ### Community 56 - "gosplit/main.go"
-Cohesion: 0.17
-Nodes (11): ctxKey, balanceRow, bankTxRow, collapseView, filterOpt, recurrenceRow, templateOption, friendExport (+3 more)
+Cohesion: 0.16
+Nodes (13): ctxKey, balanceRow, bankTxRow, collapseView, filterOpt, recurrenceRow, templateOption, TestLogMailerSend() (+5 more)
 
 ### Community 57 - "Config"
-Cohesion: 0.06
-Nodes (73): cliContext(), humanBytes(), loadCLIConfig(), orDash(), printManifest(), runBackupCLI(), runBackupCommand(), runInspectCLI() (+65 more)
+Cohesion: 0.19
+Nodes (24): cliContext(), loadCLIConfig(), runBackupCLI(), runRestoreCLI(), addUser(), archivesIn(), cliBackup(), cliEnv() (+16 more)
 
 ### Community 58 - "bank.js"
 Cohesion: 0.83
@@ -401,16 +397,20 @@ Cohesion: 0.67
 Nodes (3): GoSplit App Icon, GoSplit Brand Identity, Split and Sharing Visual Metaphor
 
 ### Community 60 - "newTestRunner"
-Cohesion: 0.22
-Nodes (26): addCarol(), countRows(), exec(), newTestRunner(), newTestRunnerIn(), seedEverything(), seedUploads(), wipeAll() (+18 more)
+Cohesion: 0.06
+Nodes (72): CheckAutoRestore(), findAutoRestoreArchive(), orDashStr(), addCarol(), autoRestoreFixture(), mustGlob(), safetyDumps(), TestCheckAutoRestoreFailuresAbortTheBoot() (+64 more)
 
-### Community 61 - ".netGroup"
-Cohesion: 0.27
-Nodes (4): nullStr(), Service, Service, nullableString()
+### Community 61 - "runPathsCLI"
+Cohesion: 0.10
+Nodes (22): humanBytes(), orDash(), printManifest(), runBackupCommand(), runInspectCLI(), TestHumanBytes(), TestInspectRejectsNonArchive(), TestOrDash() (+14 more)
 
 ### Community 62 - "Development"
 Cohesion: 0.11
 Nodes (18): Adding a configuration setting, Adding a fragment region, Adding a locale, Adding a page, Adding a table, Conventions, Cutting a release, Dev scripts (+10 more)
+
+### Community 63 - "recovery_test.go"
+Cohesion: 0.37
+Nodes (14): dirExists(), RecoverIncompleteSwap(), marker(), swapFixture(), TestRecoverCleanupOnlyCrash(), TestRecoverIsIdempotent(), TestRecoverMidSwapCrash(), TestRecoverMidSwapCrashWithoutStaging() (+6 more)
 
 ### Community 64 - "httpapp/split_inputs_test.go"
 Cohesion: 0.15
@@ -421,8 +421,8 @@ Cohesion: 0.11
 Nodes (18): Architecture, Background jobs, Backup archives, Client behaviour, Decisions worth keeping, Fragments, Freshness, Internationalisation (+10 more)
 
 ### Community 67 - ".Router"
-Cohesion: 0.11
-Nodes (12): extendDeadlines(), maxUploadBytes(), applySubmittedFields(), entityHref(), sortedNets(), isRestorePoll(), isSafeMethod(), TestNotificationEntityHrefFallback() (+4 more)
+Cohesion: 0.12
+Nodes (6): archiveInfo, Server, writeJobJSON(), atoi64(), ctxTimeout(), isBackgroundRequest()
 
 ### Community 68 - "web/theme_test.go"
 Cohesion: 0.29
@@ -436,37 +436,37 @@ Nodes (13): env, BUILD_TARGETS, DOCKERFILE, GH_TOKEN, NO_COLOR, PLATFORMS, REF, 
 Cohesion: 0.33
 Nodes (4): TestBackupScheduleParserMatchesRecurrences(), TestSameDir(), BackupSchedule(), sameDir()
 
-### Community 71 - "Table"
-Cohesion: 0.31
-Nodes (5): batcher, Table, quoteIdent(), quoteIdents(), TestQuoteIdent()
+### Community 71 - "pathsCfg"
+Cohesion: 0.26
+Nodes (13): prepareBoot(), prepareDataDirs(), collectDirStatuses(), pathsCfg(), TestCollectDirStatusesCoversEverySetting(), TestCollectDirStatusesOmitsDatabaseDirForPostgres(), TestCollectDirStatusesReportsUnsetAutoRestore(), TestPrepareBootCreatesTheDirectories() (+5 more)
 
-### Community 72 - "Notification"
-Cohesion: 0.28
-Nodes (5): Service, notificationsFor(), TestNotificationsForSkipsActorAndEmpty(), Notification, scanNotification()
+### Community 72 - "categoryFixture"
+Cohesion: 0.67
+Nodes (4): categoryFixture(), TestRemoveCategory(), TestRenameCategoryChoice(), wantCategory()
 
 ### Community 73 - "countOf"
-Cohesion: 0.17
-Nodes (16): TestAdminViewsAnyGroupReadOnly(), TestDeletingAConversionLegDeletesBoth(), countOf(), groupFlags(), outsiderHarness(), TestGroupActionsRejectOutsider(), TestGroupMembersHiddenFromOutsider(), groupCards() (+8 more)
+Cohesion: 0.23
+Nodes (13): pickerOption(), TestAdminCategoriesRequiresAdmin(), TestAdminManagesCategories(), TestExpenseCategoryMustBeListed(), wantPage(), TestDeletingAConversionLegDeletesBoth(), countOf(), groupFlags() (+5 more)
 
 ### Community 74 - "userByEmail"
 Cohesion: 0.21
 Nodes (15): limitedHarness(), TestAdminConsoleLimitedRole(), TestLimitedCannotCreateGroup(), TestLimitedPagesHideGroupCreationAndImport(), reread(), seedNotification(), TestBellBadgeAppearsOnEveryPage(), TestNotificationBadgeAndMenuFragments() (+7 more)
 
 ### Community 75 - "run"
-Cohesion: 0.20
-Nodes (9): TestWantsBackup(), TestWantsBackupAndVersionAreDisjoint(), wantsBackup(), main(), parseLogLevel(), run(), TestVersionDefault(), TestWantsVersion() (+1 more)
+Cohesion: 0.29
+Nodes (7): TestWantsBackup(), TestWantsBackupAndVersionAreDisjoint(), wantsBackup(), main(), TestVersionDefault(), TestWantsVersion(), wantsVersion()
 
 ### Community 76 - "jobs"
 Cohesion: 0.15
 Nodes (13): needs, uses, jobs, gates, plan, release, ship_binaries, ship_image (+5 more)
 
 ### Community 77 - "covPair"
-Cohesion: 0.29
-Nodes (11): covInput(), covNotifications(), covPair(), pushSink(), TestNotifyAddExpenseRecordsForOthersOnly(), TestNotifyDeletedExpenseKeepsItsNotification(), TestNotifyEmailIsOptIn(), TestNotifyEventKinds() (+3 more)
+Cohesion: 0.16
+Nodes (21): covInput(), covNotif(), covNotifications(), covOptInEmail(), covPair(), covUserMap(), pushSink(), TestNotifyAddExpenseRecordsForOthersOnly() (+13 more)
 
-### Community 78 - "LineFromInput"
-Cohesion: 0.21
-Nodes (11): generatedFrom(), TestAddExpenseOmitsNonSplittingPayer(), TestAddExpenseRecordsTypedInputs(), TestGenerateOneCopiesWhenNoInputs(), TestGenerateOneReSplitsFromInputs(), TestRecordSplitInputsLogsFailure(), DecodeInputs(), LineFromInput() (+3 more)
+### Community 78 - "web/zz_coverage_test.go"
+Cohesion: 0.23
+Nodes (11): csvRows(), covRenderer(), TestCovAssetsHandlerCacheControl(), TestCovCSVRows(), TestCovFuncsAbs64(), TestCovFuncsDict(), TestCovRendererLanguages(), TestCovRendererT() (+3 more)
 
 ### Community 79 - "New"
 Cohesion: 0.30
@@ -478,11 +478,11 @@ Nodes (103): a(), Ae(), an(), at(), B(), Be(), bn(), bt() (+95 more)
 
 ### Community 82 - "JobTracker"
 Cohesion: 0.10
-Nodes (13): ApplyOptions, JobState, pending, Report, TableStat, Validated, Manifest, JobStatus (+5 more)
+Nodes (13): JobState, pending, TableStat, Manifest, Runner, decodeManifest(), JobStatus, JobTracker (+5 more)
 
 ### Community 83 - "crypto.go"
 Cohesion: 0.10
-Nodes (13): Keyring, openReader, sealWriter, expand(), newAEAD(), NewKeyring(), NewNoncePrefix(), NewOpenReader() (+5 more)
+Nodes (14): Keyring, openReader, sealWriter, WriteHeader(), expand(), newAEAD(), NewKeyring(), NewNoncePrefix() (+6 more)
 
 ### Community 84 - "Configuration"
 Cohesion: 0.13
@@ -497,36 +497,32 @@ Cohesion: 0.10
 Nodes (20): Archives are secrets, Backup and restore, Check first, Four ways to make a backup, From the admin page, From the command line, Housekeeping, Inspecting an archive (+12 more)
 
 ### Community 88 - "rewire_test.go"
-Cohesion: 0.07
-Nodes (59): CategorySpend, Entry, pairKey, PersonSpend, Row, Shift, Summary, Transfer (+51 more)
+Cohesion: 0.09
+Nodes (49): CategorySpend, Entry, pairKey, PersonSpend, Row, Shift, Summary, Pair (+41 more)
 
 ### Community 89 - "extractToken"
 Cohesion: 0.24
 Nodes (8): extractToken(), TestAdminAutoPromotionNeedsAVerifiedAddress(), TestForgotResetPassword(), TestMagicLinkFlow(), TestCovAuthErrorBranches(), TestCovAuthInactiveAndPromotion(), TestAdminMagicLinkForUser(), fakeMailer
 
 ### Community 90 - "render_fragment_test.go"
-Cohesion: 0.20
-Nodes (17): feedViewData(), TestFragmentForLookup(), TestFragmentMatchesRegionInFullPage(), TestFragmentRegistryIsValid(), TestFragmentVersionTracksContent(), TestPollableCoversListPagesOnly(), TestRenderFailsWholeOnATemplateError(), TestRenderFragmentOmitsLayout() (+9 more)
+Cohesion: 0.24
+Nodes (15): feedViewData(), TestFragmentForLookup(), TestFragmentMatchesRegionInFullPage(), TestFragmentRegistryIsValid(), TestFragmentVersionTracksContent(), TestRenderFailsWholeOnATemplateError(), TestRenderFragmentOmitsLayout(), TestRenderFragmentReportsTemplateFailure() (+7 more)
 
 ### Community 91 - "image"
 Cohesion: 0.18
 Nodes (11): permissions, if, needs, outputs, permissions, runs-on, image, ref (+3 more)
 
-### Community 92 - "covUserMap"
-Cohesion: 0.31
-Nodes (10): covNotif(), covOptInEmail(), covUserMap(), TestNotifyNothingDeliveredWithoutARow(), TestPushPrunesGoneSubscriptions(), TestShareLineBranches(), TestCovEmailNotifications(), TestCovPushGating() (+2 more)
-
-### Community 93 - "CheckAutoRestore"
-Cohesion: 0.20
-Nodes (14): CheckAutoRestore(), findAutoRestoreArchive(), orDashStr(), autoRestoreFixture(), mustGlob(), safetyDumps(), TestCheckAutoRestoreFailuresAbortTheBoot(), TestCheckAutoRestoreLeavesItToTheLockHolder() (+6 more)
-
-### Community 94 - "PlaidProvider"
+### Community 92 - ".handleExpenseMovePage"
 Cohesion: 0.13
-Nodes (7): PlaidProvider, FrankfurterProvider, OpenExchangeRatesProvider, defaultClient(), Service, swGet(), ImportResult
+Nodes (12): candidate, currencyNet, groupListRow, groupRow, applySubmittedFields(), displayName(), hasGroup(), prefillFromForm() (+4 more)
 
-### Community 95 - "i18n.go"
-Cohesion: 0.16
-Nodes (13): TestNotificationKindsHaveLocaleEntries(), Bundle, Load(), parseAcceptLanguage(), parseQ(), firstOther(), load(), TestDetect() (+5 more)
+### Community 93 - "Bundle"
+Cohesion: 0.22
+Nodes (6): TestNotificationKindsHaveLocaleEntries(), Bundle, Load(), parseAcceptLanguage(), parseQ(), TestTemplateKeysResolve()
+
+### Community 95 - "Simplify"
+Cohesion: 0.29
+Nodes (6): Transfer, Simplify(), netAfter(), TestSimplify_GoldenUSDTransactionCount(), TestSimplify_PreservesNetAndSettles(), TestSimplify_TiesAreDeterministic()
 
 ### Community 96 - "tag.yml"
 Cohesion: 0.22
@@ -536,13 +532,13 @@ Nodes (8): concurrency, cancel-in-progress, group, name, on, push, permissions, 
 Cohesion: 0.23
 Nodes (11): EncodeColumn(), nullBool(), nullInt(), nullString(), TestDecodeColumnRoundTrip(), TestEncodeColumn(), TestEncodeColumnRejectsUnexpectedNull(), TestDeleteExpenseAuthorization() (+3 more)
 
-### Community 98 - "EnsureWritableDir"
-Cohesion: 0.20
-Nodes (12): EnsureWritableDir(), probeWritable(), mustBePOSIXPermissions(), TestDumpToDirFailsFastOnUnwritableDir(), TestEnsureWritableDirAcceptsWritable(), TestEnsureWritableDirCreatesMissing(), TestEnsureWritableDirNamesEachSetting(), TestEnsureWritableDirRejectsEmpty() (+4 more)
+### Community 98 - "PruneOldArchives"
+Cohesion: 0.39
+Nodes (9): PruneOldArchives(), lsNames(), TestPruneIgnoresOtherPrefixes(), TestPruneIgnoresUnrelatedFiles(), TestPruneKeepsEverythingWhenDisabled(), TestPruneKeepsNewest(), TestPruneMissingDirIsNotAnError(), TestPruneNoopWhenUnderRetention() (+1 more)
 
-### Community 99 - "Service"
-Cohesion: 0.14
-Nodes (11): Provider, NewProvider(), TestNewProviderSelection(), Mailer, newSchedService(), TestNew(), TestRunStopsOnCancel(), TestTickGeneratesOnlyAsLeader() (+3 more)
+### Community 99 - "summaryHarness"
+Cohesion: 0.48
+Nodes (6): groupCards(), summaryHarness(), TestGroupSummary(), TestGroupSummaryCurrencyWithoutSpending(), TestGroupSummaryFlagsMismatch(), TestGroupSummarySurvivesSettlingAndCollapse()
 
 ### Community 100 - "steps"
 Cohesion: 0.39
@@ -552,53 +548,53 @@ Nodes (9): steps, steps, steps, steps, id, if, name, run (+1 more)
 Cohesion: 0.25
 Nodes (8): if, needs, runs-on, strategy, binaries, target, fail-fast, matrix
 
+### Community 128 - "i18n_test.go"
+Cohesion: 0.43
+Nodes (7): firstOther(), load(), TestDetect(), TestLanguages(), TestNoOrphanTranslationKeys(), TestTranslate(), TestTranslatedKeysInEveryLocale()
+
 ### Community 129 - "Open"
 Cohesion: 0.16
-Nodes (14): Engine, TestSQLiteReadOnlyDSN(), TestSQLiteReadOnlyDSNIsUsable(), prefixCols(), trimSpace(), connect(), Open(), sqliteDir() (+6 more)
+Nodes (15): Engine, TestSQLiteReadOnlyDSN(), TestSQLiteReadOnlyDSNIsUsable(), inPlaceholders(), prefixCols(), trimSpace(), connect(), Open() (+7 more)
 
 ### Community 130 - "newOverrideFixture"
-Cohesion: 0.38
-Nodes (5): newOverrideFixture(), TestAdminEditsAndDeletesAnyTransaction(), TestAdminMoveSkipsOnlyTheActorCheck(), TestAdminSettlementEditSkipsOnlyTheActorCheck(), overrideFixture
+Cohesion: 0.32
+Nodes (6): newOverrideFixture(), TestAdminEditsAndDeletesAnyTransaction(), TestAdminGetsNoGroupLevelPowers(), TestAdminMoveSkipsOnlyTheActorCheck(), TestAdminSettlementEditSkipsOnlyTheActorCheck(), overrideFixture
 
 ### Community 131 - "SMTPMailer"
 Cohesion: 0.33
 Nodes (3): buildMessage(), TestBuildMessage(), SMTPMailer
 
-### Community 132 - "httpapp/zz_coverage3_test.go"
-Cohesion: 0.60
-Nodes (3): covSeedBankTx(), TestCov3BankConvertRedirect(), TestCov3BankPageWithCachedTx()
-
-### Community 135 - ".buildBatches"
-Cohesion: 0.27
-Nodes (5): buildHistoricalCSV(), dateOnly(), Service, sortedInt64Keys(), sortedStrKeys()
-
 ### Community 137 - "body"
-Cohesion: 0.05
-Nodes (98): TestAdminActivityRequiresAdmin(), TestServiceWorkerSkipsPrivateResponses(), TestMemberAdminKeepsGroupControls(), TestAdminCreateUser(), TestAdminRequiresAdmin(), TestAdminSetPasswordRevokesTargetSession(), TestAdminUserManagement(), TestExpenseNoteAndCollapse() (+90 more)
+Cohesion: 0.04
+Nodes (118): adminOutsiderHarness(), expenseByName(), TestAdminActivityListsEveryoneNeutrally(), TestAdminActivityRequiresAdmin(), TestAdminCannotAddToForeignGroup(), TestAdminDeleteReturnsToAdminFeed(), TestAdminEditsAnyonesExpenseUntouched(), TestAdminEditsDirectExpenseUntouched() (+110 more)
+
+### Community 139 - "Validated"
+Cohesion: 0.15
+Nodes (9): ApplyOptions, batcher, Header, Report, Validated, opener, decodeB64(), LimitsFrom() (+1 more)
 
 ### Community 141 - "push/push_test.go"
 Cohesion: 0.18
 Nodes (12): Sender, New(), TestNewDisabled(), TestNewEnabledExplicitEmail(), TestNewEnabledFromEmailFallback(), TestSendDeliversAndReportsGone(), TestSendDisabledIsNoop(), TestSendEnabledDeliveryError() (+4 more)
 
 ## Knowledge Gaps
-- **85 isolated node(s):** `Expense & Money Icons (banknote, wallet)`, `Group & Member Icons (users, user-plus)`, `Recurring Expense Icon (repeat)`, `Settings / Filter Icon (sliders)`, `Service` (+80 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 355 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **48 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **84 isolated node(s):** `Expense & Money Icons (banknote, wallet)`, `Group & Member Icons (users, user-plus)`, `Recurring Expense Icon (repeat)`, `Settings / Filter Icon (sliders)`, `NO_COLOR` (+79 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 353 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **49 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Architecture` connect `Architecture` to `configuration.md`, `Group`?**
+- **Why does `Architecture` connect `Architecture` to `configuration.md`, `Data model`?**
   _High betweenness centrality (0.147) - this node is a cross-community bridge._
-- **Are the 182 inferred relationships involving `body()` (e.g. with `.stageRestore()` and `TestAdminActivityFilters()`) actually correct?**
-  _`body()` has 182 INFERRED edges - model-reasoned connections that need verification._
+- **Are the 184 inferred relationships involving `body()` (e.g. with `.stageRestore()` and `TestAdminActivityFilters()`) actually correct?**
+  _`body()` has 184 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Expense & Money Icons (banknote, wallet)`, `Group & Member Icons (users, user-plus)`, `Recurring Expense Icon (repeat)` to the rest of the system?**
-  _85 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Server` be split into smaller, more focused modules?**
-  _Cohesion score 0.1295442908346134 - nodes in this community are weakly interconnected._
-- **Why does `Data model` connect `Group` to `rewire_test.go`, `Architecture`?**
-  _High betweenness centrality (0.126) - this node is a cross-community bridge._
-- **Are the 121 inferred relationships involving `newHarness()` (e.g. with `TestAdminActivityRequiresAdmin()` and `TestServiceWorkerSkipsPrivateResponses()`) actually correct?**
-  _`newHarness()` has 121 INFERRED edges - model-reasoned connections that need verification._
+  _84 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `helpers.go` be split into smaller, more focused modules?**
+  _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
+- **Why does `Data model` connect `Data model` to `Architecture`, `.CreateGroup`?**
+  _High betweenness centrality (0.121) - this node is a cross-community bridge._
 - **Should `newTestService` be split into smaller, more focused modules?**
-  _Cohesion score 0.06988120195667366 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.060515873015873016 - nodes in this community are weakly interconnected._
+- **Why does `Configuration` connect `Configuration` to `configuration.md`?**
+  _High betweenness centrality (0.093) - this node is a cross-community bridge._
